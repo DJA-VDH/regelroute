@@ -1,0 +1,102 @@
+/* Profiel: cijfers, instellingen, delen, installeren, back-up. */
+(function () {
+  'use strict';
+  var DS = window.DS = window.DS || {};
+  var UI = DS.ui = DS.ui || {};
+
+  function card(title, html) {
+    return UI.el('section', 'card', '<h3>' + title + '</h3>' + (html || ''));
+  }
+
+  function toggle(label, value, fn) {
+    var l = UI.el('label', 'check-row', '<input type="checkbox"> <span>' + label + '</span>');
+    var c = l.querySelector('input');
+    c.checked = value;
+    c.addEventListener('change', function () { fn(c.checked); });
+    return l;
+  }
+
+  function button(label, cls, fn) {
+    var b = UI.el('button', 'btn small ' + cls, label);
+    b.type = 'button';
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function copy(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { UI.toast('Kopiëren lukte niet; selecteer de tekst zelf.'); });
+    } else UI.toast('Selecteer de tekst en kopieer hem zelf.');
+  }
+
+  UI.renderProfile = function (root) {
+    var state = DS.store.get(), s = state.settings;
+    var ids = Object.keys(DS.engine.index().lessons);
+    var done = ids.filter(function (id) { return state.lessons[id] && state.lessons[id].done; }).length;
+    root.appendChild(UI.el('h1', 'page-title', 'Profiel'));
+    root.appendChild(UI.el('div', 'stat-row',
+      '<div class="stat xp"><span>Totaal XP</span><b>' + state.xp + '</b></div>' +
+      '<div class="stat acc"><span>Lessen</span><b>' + done + '/' + ids.length + '</b></div>' +
+      '<div class="stat time"><span>Reeks</span><b>' + DS.store.streakNow() + ' d</b></div>'));
+
+    var plan = card('Planning');
+    UI.planFields(plan, function () { state.planSnapshot = null; DS.store.save(); DS.app.refreshPlan(); });
+    var ref = UI.el('label', 'field', '<span>Datum laatste coachingsessie (voor de reflectie)</span><input type="date">');
+    var inp = ref.querySelector('input');
+    inp.value = s.reflectionDate || '';
+    inp.addEventListener('change', function () { s.reflectionDate = inp.value || null; DS.store.save(); DS.app.refreshPlan(); });
+    plan.appendChild(ref);
+    if (s.deferLow) plan.appendChild(toggle('Minder belangrijke lessen na het tentamen', true, function (v) { s.deferLow = v; DS.store.save(); DS.app.refreshPlan(); }));
+    root.appendChild(plan);
+
+    var pref = card('Voorkeuren');
+    pref.appendChild(toggle('Alles ontgrendelen', s.unlockAll, function (v) { s.unlockAll = v; DS.store.save(); }));
+    pref.appendChild(toggle('Geluid', s.sound, function (v) { s.sound = v; DS.store.save(); }));
+    root.appendChild(pref);
+
+    var url = window.location.origin + window.location.pathname;
+    var local = /^(localhost|127\.|\[::1\])/.test(window.location.hostname) || window.location.protocol === 'file:';
+    var share = card('Delen met vrienden', local
+      ? '<p>De app draait nu alleen op deze computer. Zet hem eerst online (bijvoorbeeld GitHub Pages), dan kun je de link delen.</p>'
+      : '<p class="link">' + UI.esc(url) + '</p><p class="sub">Iedereen houdt zijn eigen voortgang bij.</p>');
+    if (!local) share.appendChild(button('Deel de link', 'blue', function () {
+      if (navigator.share) navigator.share({ title: 'RegelRoute', text: 'Oefen Drive systems met mij', url: url }).catch(function () { });
+      else copy(url, function () { UI.toast('Link gekopieerd'); });
+    }));
+    root.appendChild(share);
+
+    root.appendChild(card('Op je telefoon zetten',
+      '<p><b>iPhone:</b> open de link in Safari → deelknop → “Zet op beginscherm”.</p>' +
+      '<p><b>Android:</b> open de link in Chrome → menu ⋮ → “App installeren” of “Toevoegen aan startscherm”.</p>'));
+
+    var backup = card('Voortgang meenemen', '<p class="sub">Maak een code op je ene apparaat en plak hem op het andere.</p>');
+    var area = UI.el('textarea', 'code-area');
+    area.rows = 3;
+    area.placeholder = 'Plak hier je code';
+    area.setAttribute('aria-label', 'Voortgangscode');
+    backup.appendChild(area);
+    backup.appendChild(button('Maak en kopieer code', 'blue', function () {
+      area.value = DS.store.exportCode();
+      area.select();
+      copy(area.value, function () { UI.toast('Code gekopieerd'); });
+    }));
+    backup.appendChild(button('Importeer code', 'ghost', function () {
+      if (DS.store.importCode(area.value)) { UI.toast('Voortgang geladen'); DS.app.render(); }
+      else UI.toast('Dat is geen geldige code.');
+    }));
+    root.appendChild(backup);
+
+    var danger = card('Opnieuw beginnen');
+    danger.appendChild(button('Wis mijn voortgang', 'red', function () {
+      var m = UI.sheet('<h3>Alles wissen?</h3><p>XP, sterren en planning op dit apparaat gaan weg. Dit kun je niet terugdraaien.</p>' +
+        '<button type="button" class="btn red" data-yes>Ja, wissen</button><button type="button" class="btn ghost" data-close>Annuleren</button>');
+      m.el.querySelector('[data-yes]').addEventListener('click', function () {
+        m.close();
+        DS.store.reset();
+        DS.app.render();
+        UI.onboard();
+      });
+    }));
+    root.appendChild(danger);
+  };
+})();

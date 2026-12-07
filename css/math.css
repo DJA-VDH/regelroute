@@ -1,0 +1,48 @@
+/* Maths markup (DS.M) */
+.m { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.08em; line-height: 1.3; white-space: nowrap; }
+.m-display { display: block; text-align: center; margin: .7em 0; padding: .15em 0; overflow-x: auto; overflow-y: hidden; }
+.m i { font-style: italic; }
+.m-fn, .m-text, .m-limword { font-style: normal; }
+.m-fn { margin-right: .1em; }
+.m sup, .m sub { font-size: .72em; line-height: 0; }
+.m-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 .12em; }
+.m-num { padding: 0 .25em; border-bottom: 1.5px solid currentColor; }
+.m-den { padding: 0 .25em; }
+.m-sqrt { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.m-rad { display: flex; align-items: flex-end; font-size: 1.15em; }
+.m-radicand { border-top: 1.5px solid currentColor; padding: .05em .15em 0; }
+.m-acc { display: inline-block; position: relative; }
+.m-accmark { position: absolute; left: 0; right: 0; top: -.55em; text-align: center; font-weight: 700; letter-spacing: .05em; }
+.m-lim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin-right: .1em; }
+.m-limsub { font-size: .7em; }
+.m-big { font-size: 1.35em; vertical-align: -.08em; }
+.m-mat { display: inline-block; vertical-align: middle; border: 1.5px solid currentColor; border-top: 0; border-bottom: 0; border-radius: .45em; padding: 0 .25em; }
+.m-grid { display: inline-grid; column-gap: .8em; row-gap: .15em; text-align: center; }
+.m-err { color: #d00; font-weight: 700; }
+
+/* Plots and figures (DS.P) */
+.pl { max-width: 100%; height: auto; display: block; margin: .4em auto; overflow: visible; }
+.pl-text { fill: currentColor; stroke: none; font: 11px system-ui, sans-serif; }
+.pl-tick { font-size: 9px; opacity: .75; }
+.pl-grid { stroke: currentColor; stroke-width: 1; opacity: .13; fill: none; }
+.pl-minor { opacity: .06; }
+.pl-axis { stroke: currentColor; stroke-width: 1.2; opacity: .65; fill: none; }
+.pl-ref { stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 3; opacity: .55; fill: none; }
+.pl-line { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.pl-s1 { stroke: var(--plot-1, #1cb0f6); }
+.pl-s2 { stroke: var(--plot-2, #ff4b4b); }
+.pl-s3 { stroke: var(--plot-3, #58a700); }
+.pl-s4 { stroke: var(--plot-4, #ce82ff); }
+.pl-dash { stroke-dasharray: 6 4; }
+.pl-leg1 { fill: var(--plot-1, #1cb0f6); }
+.pl-leg2 { fill: var(--plot-2, #ff4b4b); }
+.pl-leg3 { fill: var(--plot-3, #58a700); }
+.pl-leg4 { fill: var(--plot-4, #ce82ff); }
+.pl-marker { fill: var(--plot-2, #ff4b4b); }
+.pl-pole { stroke: var(--plot-2, #ff4b4b); stroke-width: 2.5; fill: none; }
+.pl-zero { stroke: var(--plot-1, #1cb0f6); stroke-width: 2.5; fill: none; }
+.pl-wire { stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linejoin: round; }
+.pl-thin { stroke: currentColor; stroke-width: 1; fill: none; }
+.pl-head { fill: currentColor; stroke: none; }
+.pl-block { fill: none; stroke: currentColor; stroke-width: 1.7; }
+.pl-water { fill: var(--plot-1, #1cb0f6); opacity: .25; stroke: none; }

@@ -1,0 +1,302 @@
+/* De lesspeler: uitleg, vragen, feedback, herkansingen en eindscherm. */
+(function () {
+  'use strict';
+  var DS = window.DS = window.DS || {};
+  var UI = DS.ui = DS.ui || {};
+  var PRAISE = ['Lekker bezig!', 'Helemaal goed!', 'Top!', 'Precies!', 'Mooi zo!'];
+
+  function theoryHtml(cards) {
+    return (cards || []).map(function (c) {
+      return '<section class="card theory"><h3>' + UI.t(c.title) + '</h3><div>' + UI.t(c.html) + '</div></section>';
+    }).join('');
+  }
+  UI.theoryHtml = theoryHtml;
+
+  UI.play = function (session) {
+    if (!session || !session.items.length) {
+      UI.toast('Hier zijn nog geen opgaven voor.');
+      return;
+    }
+    var exam = session.kind === 'exam';
+    var silent = exam || session.kind === 'skip'; /* geen herkansingen binnen een toets */
+    var queue = session.items.slice();
+    var total = queue.length, done = 0, firstCorrect = 0, firstScore = 0;
+    var log = [], timer = null, closed = false;
+    var started = Date.now();
+
+    var root = UI.el('div', 'player');
+    root.innerHTML =
+      '<header class="player-head">' +
+      '<button type="button" class="icon-btn" data-act="quit" aria-label="Stoppen">' + UI.icon('close', 22) + '</button>' +
+      '<div class="progress"><div class="progress-fill"></div></div>' +
+      (exam ? '<span class="timer"></span>' : '') +
+      (session.lesson && session.lesson.theory && !exam ? '<button type="button" class="icon-btn" data-act="theory" aria-label="Uitleg">' + UI.icon('book', 22) + '</button>' : '') +
+      '</header><main class="player-body"></main><footer class="player-foot"></footer>';
+    document.body.appendChild(root);
+    document.body.classList.add('playing');
+
+    var body = root.querySelector('.player-body');
+    var foot = root.querySelector('.player-foot');
+    var fill = root.querySelector('.progress-fill');
+
+    function close() {
+      closed = true;
+      if (timer) window.clearInterval(timer);
+      if (root.parentNode) root.parentNode.removeChild(root);
+      document.body.classList.remove('playing');
+      DS.app.render();
+    }
+
+    root.querySelector('[data-act="quit"]').addEventListener('click', function () {
+      if (done === 0 || root.classList.contains('finished')) { close(); return; }
+      var m = UI.sheet('<h3>Stoppen?</h3><p>Je voortgang in deze les gaat verloren.</p>' +
+        '<button type="button" class="btn blue" data-close>Doorgaan</button>' +
+        '<button type="button" class="btn ghost" data-quit>Toch stoppen</button>');
+      m.el.querySelector('[data-quit]').addEventListener('click', function () { m.close(); close(); });
+    });
+    var tb = root.querySelector('[data-act="theory"]');
+    if (tb) tb.addEventListener('click', function () {
+      UI.sheet(theoryHtml(session.lesson.theory) + '<button type="button" class="btn blue" data-close>Terug</button>', { cls: 'tall' });
+    });
+
+    if (exam) {
+      var left = session.timed * 60;
+      var clock = root.querySelector('.timer');
+      var tick = function () {
+        var s = Math.max(0, left - Math.round((Date.now() - started) / 1000));
+        clock.textContent = Math.floor(s / 60) + ':' + DS.date.pad(s % 60);
+        if (s === 0) finish();
+      };
+      timer = window.setInterval(tick, 1000);
+      tick();
+    }
+
+    function progress() {
+      fill.style.width = Math.round(100 * done / Math.max(1, done + queue.length)) + '%';
+    }
+
+    function button(label, cls, fn) {
+      var b = UI.el('button', 'btn ' + cls, label);
+      b.type = 'button';
+      b.addEventListener('click', fn);
+      return b;
+    }
+
+    function feedback(ok, q, res, onNext) {
+      foot.innerHTML = '';
+      var box = UI.el('div', 'feedback ' + (ok ? 'good' : 'bad'));
+      var title = ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'Niet helemaal';
+      var html = '<div class="fb-head">' + UI.mascot(ok ? 'juicht' : 'verdrietig', 52) + '<h3>' + title + '</h3></div>';
+      if (!ok && res.expectedHtml && q.type !== 'flash') html += '<div class="expected"><b>Juiste antwoord:</b> ' + res.expectedHtml + '</div>';
+      if (q.explain) html += '<div class="explain">' + UI.t(q.explain) + '</div>';
+      box.innerHTML = '<div class="fb-scroll">' + html + '</div>';
+      box.appendChild(button('Ga door', ok ? 'green' : 'red', onNext));
+      foot.appendChild(box);
+    }
+
+    function check(q, response) {
+      try {
+        return DS.check(q, response);
+      } catch (e) {
+        window.console.warn('Nakijken mislukt voor ' + q.id, e);
+        return { correct: false, expectedHtml: '' };
+      }
+    }
+
+    function next() {
+      if (closed) return;
+      progress();
+      if (!queue.length) { finish(); return; }
+      var item = queue.shift();
+      if (item.q.type === 'steps') runSteps(item); else runSingle(item);
+    }
+
+    /* uitslag van één item verwerken */
+    function settle(item, ok, score, response, res) {
+      var first = item.retries === 0;
+      done++;
+      if (first) {
+        if (ok) firstCorrect++;
+        firstScore += score;
+        log.push({ item: item, ok: ok, score: score, response: response, res: res });
+        DS.engine.record(item.key, ok);
+      }
+      if (!ok && !silent) {
+        var again = DS.engine.requeue(item);
+        if (again) queue.push(again);
+      }
+      progress();
+    }
+
+    function runSingle(item) {
+      var q = item.q, checked = false, main = null;
+      body.innerHTML = '';
+      foot.innerHTML = '';
+      body.scrollTop = 0;
+      if (item.retries > 0) body.appendChild(UI.el('div', 'retry-tag', item.gen ? '↻ Nog een keer, met nieuwe getallen' : '↻ Nog een keer'));
+      var ctl = UI.question(q, function (immediate) {
+        if (main) main.disabled = !ctl.ready();
+        if (immediate === true) submit(); /* alleen flashkaarten; input geeft een Event door */
+      });
+      body.appendChild(ctl.el);
+      if (ctl.broken) { foot.appendChild(button('Overslaan', 'ghost', next)); return; }
+
+      function submit() {
+        if (checked || !ctl.ready()) return;
+        checked = true;
+        var response = ctl.response();
+        var res = check(q, response);
+        settle(item, res.correct, res.correct ? 1 : 0, response, res);
+        if (exam) { next(); return; }
+        ctl.reveal(res);
+        UI.sound(res.correct ? 'goed' : 'fout');
+        feedback(res.correct, q, res, next);
+      }
+
+      if (!ctl.selfCheck) {
+        main = button(exam ? 'Volgende' : 'Controleer', 'green', submit);
+        main.disabled = true;
+        foot.appendChild(main);
+        if (exam) foot.appendChild(button('Overslaan', 'ghost', function () {
+          if (checked) return;
+          checked = true;
+          settle(item, false, 0, null, { correct: false, expectedHtml: '' });
+          next();
+        }));
+        if (ctl.input) {
+          ctl.input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ctl.input.blur(); submit(); } });
+        }
+      }
+    }
+
+    /* Meerstapsopgave: deel voor deel */
+    function runSteps(item) {
+      var q = item.q, i = 0, responses = [], results = [];
+      body.innerHTML = '';
+      foot.innerHTML = '';
+      body.scrollTop = 0;
+      if (item.retries > 0) body.appendChild(UI.el('div', 'retry-tag', '↻ Nog een keer, met nieuwe getallen'));
+      body.appendChild(UI.el('div', 'steps-intro', (q.figure ? '<div class="figure">' + UI.t(q.figure) + '</div>' : '') + UI.t(q.intro)));
+      var holder = UI.el('div', 'steps-parts');
+      body.appendChild(holder);
+
+      function part() {
+        var p = q.parts[i], checked = false, main = null;
+        foot.innerHTML = '';
+        var wrap = UI.el('section', 'step', '<div class="step-no">Stap ' + (i + 1) + ' van ' + q.parts.length + '</div>');
+        var ctl = UI.question(p, function (immediate) {
+          if (main) main.disabled = !ctl.ready();
+          if (immediate === true) submit(); /* alleen flashkaarten; input geeft een Event door */
+        });
+        wrap.appendChild(ctl.el);
+        holder.appendChild(wrap);
+        if (i > 0) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        function advance() {
+          i++;
+          if (i < q.parts.length) { part(); return; }
+          var ok = results.every(Boolean);
+          var score = results.filter(Boolean).length / results.length;
+          settle(item, ok, score, responses, { correct: ok, parts: results, expectedHtml: '' });
+          if (exam) { next(); return; }
+          if (q.explain) {
+            foot.innerHTML = '';
+            feedback(ok, q, { expectedHtml: '' }, next);
+          } else next();
+        }
+
+        function submit() {
+          if (checked || !ctl.ready()) return;
+          checked = true;
+          responses[i] = ctl.response();
+          var res = check(p, responses[i]);
+          results[i] = res.correct;
+          if (exam) { wrap.classList.add('locked'); advance(); return; }
+          ctl.reveal(res);
+          UI.sound(res.correct ? 'goed' : 'fout');
+          feedback(res.correct, p, res, function () { wrap.classList.add('locked'); advance(); });
+        }
+
+        if (ctl.broken) { results[i] = true; foot.appendChild(button('Overslaan', 'ghost', advance)); return; }
+        if (!ctl.selfCheck) {
+          main = button(exam ? 'Volgende' : 'Controleer', 'green', submit);
+          main.disabled = true;
+          foot.appendChild(main);
+          if (exam) foot.appendChild(button('Overslaan', 'ghost', function () {
+            checked = true; results[i] = false; wrap.classList.add('locked'); advance();
+          }));
+          if (ctl.input) ctl.input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ctl.input.blur(); submit(); } });
+        }
+      }
+      part();
+    }
+
+    function finish() {
+      if (root.classList.contains('finished')) return;
+      root.classList.add('finished');
+      if (timer) window.clearInterval(timer);
+      queue = [];
+      var shown = exam ? total : log.length;
+      var result = DS.engine.finish(session, exam ? Math.round(firstScore) : firstCorrect, shown);
+      var pct = Math.round(result.accuracy * 100);
+      fill.style.width = '100%';
+      var mins = Math.max(1, Math.round((Date.now() - started) / 60000));
+      var title = session.kind === 'skip'
+        ? (result.passed ? 'Hoofdstuk ontgrendeld!' : 'Nog net niet (80% nodig)')
+        : exam ? 'Proeftentamen klaar' : 'Les voltooid!';
+      var stars = '';
+      if (result.stars) {
+        var k;
+        for (k = 1; k <= 3; k++) stars += UI.icon('star', 44, k <= result.stars ? 'on' : 'off');
+      }
+      var html = '<div class="done-screen">' + UI.mascot(result.passed && pct >= 50 ? 'juicht' : 'denkt', 140) +
+        '<h2>' + title + '</h2>' + (stars ? '<div class="done-stars">' + stars + '</div>' : '') +
+        '<div class="stat-row"><div class="stat xp"><span>XP</span><b>+' + result.xp + '</b></div>' +
+        '<div class="stat acc"><span>Score</span><b>' + pct + '%</b></div>' +
+        '<div class="stat time"><span>Tijd</span><b>' + mins + ' min</b></div></div>';
+      if (exam) {
+        html += '<p>Indicatie cijfer: <b>' + (1 + 9 * firstScore / Math.max(1, total)).toFixed(1).replace('.', ',') + '</b></p>';
+        html += '<div class="exam-review">' + log.map(function (r, n) {
+          var q = r.item.q, parts = '';
+          if (q.type === 'steps') {
+            parts = q.parts.map(function (p, j) {
+              return '<div class="part">' + (r.res.parts && r.res.parts[j] ? '✓ ' : '✗ ') + UI.t(p.prompt || p.statement || p.text || '') +
+                '<div class="explain">' + UI.t(p.explain || '') + '</div></div>';
+            }).join('');
+          }
+          return '<details class="card ' + (r.ok ? 'good' : 'bad') + '"><summary>' + (r.ok ? '✓' : '✗') + ' Vraag ' + (n + 1) +
+            (q.type === 'steps' ? ' (' + Math.round(r.score * 100) + '%)' : '') + '</summary>' +
+            '<div>' + UI.t(q.intro || q.prompt || q.statement || q.text || q.front || '') + '</div>' + parts +
+            '<div class="explain">' + UI.t(q.explain || '') + '</div></details>';
+        }).join('') + '</div>';
+      }
+      body.innerHTML = html + '</div>';
+      body.scrollTop = 0;
+      foot.innerHTML = '';
+      foot.appendChild(button('Verder', 'green', close));
+      if (session.kind === 'lesson' && pct < 100) {
+        foot.appendChild(button('Nog een keer, nieuwe getallen', 'ghost', function () {
+          var id = session.lesson.id;
+          close();
+          UI.play(DS.engine.buildSession(id));
+        }));
+      }
+      UI.sound('klaar');
+    }
+
+    function intro() {
+      var l = session.lesson;
+      var prog = l ? DS.store.get().lessons[l.id] : null;
+      if (exam) {
+        body.innerHTML = '<div class="done-screen">' + UI.mascot('denkt', 120) + '<h2>' + UI.t(session.title) + '</h2><p>' +
+          total + ' opgaven, ' + session.timed + ' minuten. Je ziet de uitwerkingen pas aan het eind. Houd kladpapier en je rekenmachine bij de hand.</p></div>' +
+          theoryHtml(l.theory);
+        foot.appendChild(button('Start proeftentamen', 'green', function () { started = Date.now(); next(); }));
+      } else if (session.kind === 'lesson' && l.theory && l.theory.length && !(prog && prog.attempts)) {
+        body.innerHTML = '<h2 class="lesson-title">' + UI.t(l.title) + '</h2>' + theoryHtml(l.theory);
+        foot.appendChild(button('Start de opgaven', 'green', next));
+      } else next();
+    }
+    intro();
+  };
+})();

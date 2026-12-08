@@ -34,6 +34,25 @@
     return v;
   }
 
+  /* Eigen momenten uit het lesbestand (bv. wanneer je deze stof moet kennen). Wat niet klopt, valt weg. */
+  var WHEN = /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d)?$/;
+  var KINDS = /^(exam|deliverable|presentation|personal)$/;
+  function plain(v) { return typeof v === 'string' ? v.replace(/[<>]/g, '') : ''; }
+  function appointments(list, unitId) {
+    return (Array.isArray(list) ? list : []).filter(function (d) {
+      return d && typeof d.id === 'string' && d.id.indexOf(unitId + '-') === 0 && /^[\w-]+$/.test(d.id) &&
+        typeof d.start === 'string' && WHEN.test(d.start) && KINDS.test(d.kind) && plain(d.title);
+    }).map(function (d) {
+      var out = { id: d.id, start: d.start, title: plain(d.title), kind: d.kind, note: plain(d.note) };
+      /* alleen de eigen les mag hiermee naar voren in de planning */
+      if (Array.isArray(d.prep) && d.prep.indexOf(unitId) >= 0) {
+        out.prep = [unitId];
+        out.label = plain(d.label) || out.title;
+      }
+      return out;
+    });
+  }
+
   /* Geeft de unit uit de bestandstekst, of null als het geen lesbestand is. */
   function parse(text) {
     try {
@@ -45,6 +64,7 @@
       u.personal = true;
       u.order = 0;
       u.lessons.forEach(function (l) { l.generators = []; });
+      u.appointments = appointments(data.deadlines, u.id);
       return u;
     } catch (e) { return null; }
   }
@@ -64,5 +84,8 @@
   };
 
   var unit = DS.personal.current();
-  if (unit) DS.registerUnit(unit);
+  if (unit) {
+    DS.registerUnit(unit);
+    DS.deadlines = (DS.deadlines || []).concat(unit.appointments);
+  }
 })();

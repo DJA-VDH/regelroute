@@ -109,6 +109,9 @@
         return { kind: 'exam', title: l.title, lesson: l, unit: ref.unit, items: items, timed: l.timed || 90 };
       }
 
+      /* l.all: alle vaste vragen, in de volgorde van de uitleg */
+      if (l.all) return { kind: 'lesson', title: l.title, lesson: l, unit: ref.unit, items: (l.questions || []).map(E.fromStatic) };
+
       statics = shuffle(l.questions || []);
       var nStatic = first ? Math.min(6, statics.length) : Math.min(statics.length, Math.round(size * 0.3));
       if (!gens.length) nStatic = Math.min(statics.length, size);
@@ -219,25 +222,10 @@
       return u.lessons.every(function (l) { return s.lessons[l.id] && s.lessons[l.id].done; });
     },
 
-    unitUnlocked: function (u) {
-      var s = DS.store.get();
-      if (s.settings.unlockAll || u.independent || s.skips[u.id]) return true;
-      var chain = E.units().filter(function (x) { return !x.independent; });
-      var i = chain.indexOf(u);
-      if (i <= 0) return true;
-      return E.unitDone(chain[i - 1]);
-    },
-
-    /* planned = {lessonId: true} voor lessen die vandaag op de planning staan */
-    lessonState: function (lessonId, planned) {
-      var ref = E.index().lessons[lessonId];
-      var s = DS.store.get(), p = s.lessons[lessonId];
-      if (p && p.done) return 'done';
-      if (s.settings.unlockAll || (planned && planned[lessonId])) return 'open';
-      if (!E.unitUnlocked(ref.unit)) return 'locked';
-      var prev = ref.unit.lessons[ref.pos - 1];
-      if (!prev || (s.lessons[prev.id] && s.lessons[prev.id].done)) return 'open';
-      return 'locked';
+    /* Alle onderwerpen zijn altijd vrij toegankelijk; er zijn geen sloten. */
+    lessonState: function (lessonId) {
+      var p = DS.store.get().lessons[lessonId];
+      return p && p.done ? 'done' : 'open';
     }
   };
 })();

@@ -1,0 +1,149 @@
+/* Mascotte en animaties. Alleen transform en opacity bewegen, dat blijft soepel op een telefoon. */
+
+/* ---------- Pidi ---------- */
+.mascot { overflow: visible; }
+.mascot .pd-eyes { transform-box: fill-box; transform-origin: center; animation: pd-blink 4.2s infinite; }
+.mascot .pd-head { transform-box: view-box; transform-origin: 60px 80px; animation: pd-tilt 5s ease-in-out infinite; }
+.mascot .pd-body { transform-box: view-box; transform-origin: 60px 113px; animation: pd-breathe 2.6s ease-in-out infinite; }
+.mascot .pd-wave { transform-box: view-box; transform-origin: 82px 84px; animation: pd-wave 1.8s ease-in-out infinite; }
+.mascot .pd-cheer-l { transform-box: view-box; transform-origin: 38px 84px; animation: pd-cheer-l .45s ease-in-out infinite alternate; }
+.mascot .pd-cheer-r { transform-box: view-box; transform-origin: 82px 84px; animation: pd-cheer-r .45s ease-in-out infinite alternate; }
+.mascot.juicht .pd-all, .mascot.vuur .pd-all { animation: pd-jump .45s ease-in-out infinite alternate; }
+.mascot .pd-spark { animation: flicker .9s steps(2, jump-none) infinite; }
+.mascot .pd-spark.late { animation-delay: .35s; }
+.mascot .pd-tear { animation: pd-tear 1.8s ease-in infinite; }
+@keyframes pd-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+@keyframes pd-tilt { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes pd-breathe { 50% { transform: scale(1.025, .975); } }
+@keyframes pd-wave { 50% { transform: rotate(-11deg); } }
+@keyframes pd-cheer-l { to { transform: rotate(12deg); } }
+@keyframes pd-cheer-r { to { transform: rotate(-12deg); } }
+@keyframes pd-jump { to { transform: translateY(-7px); } }
+@keyframes pd-tear { 0% { opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+/* mascottes naast het pad bewegen alleen als ze in beeld zijn */
+.buddy .mascot, .buddy .mascot * { animation-play-state: paused !important; }
+.buddy.live .mascot, .buddy.live .mascot * { animation-play-state: running !important; }
+
+/* ---------- huidige les op het pad ---------- */
+.node-wrap.is-current { margin: 6px 0 4px; }
+.halo { position: absolute; left: 50%; top: -14px; width: 100px; height: 100px; margin-left: -50px; pointer-events: none; overflow: visible; }
+.halo.ring-seg { stroke: var(--unit); opacity: .6; }
+.twinkle { position: absolute; width: 12px; height: 12px; pointer-events: none; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle 1.7s ease-in-out infinite; }
+.twinkle.a { left: 26px; top: -6px; }
+.twinkle.b { right: 24px; top: 40px; animation-delay: .8s; }
+@keyframes twinkle { 0%, 100% { transform: scale(0); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+
+.pop {
+  position: relative; z-index: 2; width: calc(100% - 8px); margin: 4px 0 22px; padding: 14px 16px 16px;
+  border-radius: 18px; background: var(--unit); color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .3);
+  animation: pop-in .45s cubic-bezier(.3, 1.5, .5, 1) backwards;
+}
+.pop::before { content: ""; position: absolute; top: -7px; left: calc(50% + var(--x)); width: 16px; height: 16px; margin-left: -8px; background: var(--unit); transform: rotate(45deg); border-radius: 3px; }
+.pop b { display: block; font-size: 17px; line-height: 1.25; }
+.pop small { display: block; opacity: .9; font-size: 14px; margin-bottom: 10px; }
+.pop-btn {
+  position: relative; display: block; width: 100%; padding: 13px 34px; border: 0; border-radius: 14px; overflow: hidden;
+  background: #fff; border-bottom: 4px solid rgba(0, 0, 0, .2);
+  color: #1f2d33; color: color-mix(in srgb, var(--unit) 70%, #000);
+  font-weight: 900; text-transform: uppercase; letter-spacing: .5px;
+}
+.pop-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+.player.combo .progress-fill::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%;
+  animation: shine 1.3s ease-in-out infinite;
+}
+@keyframes shine { 0% { transform: translateX(0); } 60%, 100% { transform: translateX(480%); } }
+
+@keyframes pop-in { from { transform: scale(.6); opacity: 0; } }
+
+.chest.ready { animation: chest-shake 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 200, 0, .8)); }
+@keyframes chest-shake { 0%, 60%, 100% { transform: none; } 66% { transform: rotate(-9deg) scale(1.08); } 72% { transform: rotate(8deg) scale(1.1); } 78% { transform: rotate(-6deg) scale(1.08); } 84% { transform: rotate(4deg); } }
+
+/* ---------- bovenbalk, tabbladen, schermwissel ---------- */
+.pill.streak.lit .icon { transform-origin: 50% 100%; animation: flame .7s ease-in-out infinite alternate; }
+@keyframes flame { from { transform: scale(1) rotate(-3deg); } to { transform: scale(1.08, 1.16) rotate(3deg); } }
+.pill.bump { animation: bump .5s ease-out; }
+@keyframes bump { 40% { transform: scale(1.35); } }
+.tabbar button.active .icon { animation: tab-hop .45s ease-out; }
+@keyframes tab-hop { 35% { transform: translateY(-7px) scale(1.12); } 70% { transform: translateY(1px); } }
+#view.enter > * { animation: slide-up .3s ease-out backwards; }
+#view.enter > :nth-child(3) { animation-delay: .05s; }
+#view.enter > :nth-child(4) { animation-delay: .1s; }
+#view.enter > :nth-child(n+5) { animation-delay: .15s; }
+@keyframes slide-up { from { transform: translateY(16px); opacity: 0; } }
+
+/* ---------- vragen ---------- */
+.player-stage { position: relative; flex: 1; min-height: 0; width: 100%; max-width: 480px; display: flex; flex-direction: column; }
+.player-body > * { animation: slide-in .3s cubic-bezier(.3, 1.2, .5, 1) backwards; }
+@keyframes slide-in { from { transform: translateX(48px); opacity: 0; } }
+.option.right, .answer-input.right, .drop.right, .match-item.right, .blank.right { animation: pop-ok .45s ease-out; }
+.option.wrong, .answer-input.wrong, .drop.wrong, .match-item.wrong, .blank.wrong { animation: shake .45s ease-in-out; }
+.drop .tile, .match-item.linked:not(.right):not(.wrong) { animation: pop-in .25s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes pop-ok { 40% { transform: scale(1.06); } }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+.fb-head .mascot { flex: none; }
+
+/* ---------- reeks goede antwoorden: energie om de opgave ---------- */
+.aura { position: absolute; inset: 0 6px 2px; z-index: 3; pointer-events: none; display: none; --aura: #5fe9ff; }
+.aura::before {
+  content: ""; position: absolute; inset: 0; border: 3px solid var(--aura); border-radius: 20px;
+  box-shadow: 0 0 14px var(--aura), inset 0 0 22px var(--aura);
+  animation: aura-pulse .9s ease-in-out infinite alternate;
+}
+@keyframes aura-pulse { from { opacity: .45; } to { opacity: 1; } }
+.player.combo .aura { display: block; animation: pop-in .35s ease-out; }
+.player.combo.hot .aura { --aura: #ffc800; }
+.player.combo.mega .aura { --aura: #d98bff; }
+.combo-label {
+  position: absolute; left: 50px; bottom: 5px; z-index: 4; display: none; white-space: nowrap;
+  font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; color: var(--gold);
+}
+.player.combo .combo-label { display: block; animation: pop-in .35s cubic-bezier(.3, 1.8, .5, 1); }
+.player.combo .player-head { padding-bottom: 28px; }
+.player.combo .progress { box-shadow: 0 0 12px rgba(255, 200, 0, .85); }
+.player.combo .progress-fill { background: linear-gradient(90deg, #ff9600, #ffd21f); }
+.player.combo .progress-fill::after { background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .8), transparent); }
+.player.combo.mega .progress { box-shadow: 0 0 14px rgba(217, 139, 255, .95); }
+.player.combo.mega .progress-fill { background: linear-gradient(90deg, #a560d8, #ff7bd0); }
+.player.combo.mega .combo-label { color: var(--purple); }
+
+/* ---------- losse effecten ---------- */
+.fx { position: fixed; z-index: 80; pointer-events: none; }
+.fx-bit { width: 12px; height: 12px; margin: -6px; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: fx-fly .8s cubic-bezier(.15, .7, .4, 1) forwards; }
+@keyframes fx-fly { to { transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(.2); opacity: 0; } }
+.fx-conf { top: -16px; width: 8px; height: 14px; border-radius: 2px; animation: fx-fall var(--t) cubic-bezier(.3, .2, .7, 1) var(--d) both; }
+@keyframes fx-fall { to { transform: translate(var(--dx), 110vh) rotate(var(--r)) rotateY(540deg); } }
+.fx-pop {
+  left: 0; right: 0; top: 34%; text-align: center; font-size: 34px; font-weight: 900; color: var(--gold);
+  text-shadow: 0 3px 0 #7a4a00, 0 0 18px rgba(0, 0, 0, .8);
+  animation: fx-banner 1.4s ease-out forwards;
+}
+.fx-pop.cyan { color: #7df0ff; text-shadow: 0 3px 0 #0b5d75, 0 0 18px rgba(0, 0, 0, .8); }
+.fx-pop.purple { color: #e3a8ff; text-shadow: 0 3px 0 #5b2a80, 0 0 18px rgba(0, 0, 0, .8); }
+@keyframes fx-banner { 0% { transform: scale(.3); opacity: 0; } 18% { transform: scale(1.15); opacity: 1; } 30%, 75% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-40px); opacity: 0; } }
+
+/* ---------- eindscherm ---------- */
+.done-stars .icon { animation: star-in .55s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+.done-stars .icon:nth-child(1) { animation-delay: .25s; }
+.done-stars .icon:nth-child(2) { animation-delay: .55s; }
+.done-stars .icon:nth-child(3) { animation-delay: .85s; }
+@keyframes star-in { from { transform: scale(0) rotate(-140deg); opacity: 0; } }
+.stat { animation: pop-in .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.stat.xp { animation-delay: .5s; }
+.stat.acc { animation-delay: .7s; }
+.stat.time { animation-delay: .9s; }
+.done-badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 4px 10px; padding: 8px 14px; border: 2px solid var(--orange); border-radius: 14px; color: var(--orange-text); font-weight: 800; animation: pop-in .5s cubic-bezier(.3, 1.8, .5, 1) 1.1s backwards; }
+.done-badge.goal { border-color: var(--gold); color: var(--gold); }
+
+/* mascotte met tekstballon boven de uitleg */
+.says { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.says .mascot { flex: none; }
+.says p { position: relative; margin: 0; padding: 10px 14px; border: 2px solid var(--line); border-radius: 16px; font-weight: 700; }
+.says p::before { content: ""; position: absolute; left: -8px; top: 50%; width: 12px; height: 12px; margin-top: -7px; background: var(--bg); border: solid var(--line); border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.node-wrap.is-current .node { margin-bottom: 24px; }
+
+/* de bliksemschichtjes uit lightning.js */
+.strike { position: absolute; left: 0; top: 0; z-index: 3; overflow: visible; pointer-events: none; max-width: none; }
+.btn { position: relative; }
+.player-foot .btn.green { overflow: hidden; }

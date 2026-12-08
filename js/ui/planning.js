@@ -125,7 +125,7 @@
         up.addEventListener('click', function () { s.minutesPerDay = w.needed; DS.store.save(); DS.app.render(); });
         row.appendChild(up);
       }
-      if (!s.deferLow) {
+      if (!s.deferLow && !w.prep) {
         var df = UI.el('button', 'btn small ghost', 'Minder belangrijke lessen later');
         df.type = 'button';
         df.addEventListener('click', function () { s.deferLow = true; DS.store.save(); DS.app.render(); });

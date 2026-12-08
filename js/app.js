@@ -6,6 +6,7 @@
   var TABS = [['path', 'Leerpad'], ['practice', 'Oefenen'], ['planning', 'Planning'], ['sheets', 'Naslag'], ['profile', 'Profiel']];
   var tab = 'path';
   var scroll = {};
+  var shown = null; /* laatst getoonde tellers, om veranderingen te laten opspringen */
 
   function icon(name) { return name === 'path' ? 'path' : name; }
 
@@ -19,10 +20,13 @@
 
     top: function () {
       var s = DS.store.get(), xp = DS.store.dailyXP(), goal = s.settings.dailyGoal;
+      var now = { streak: DS.store.streakNow(), gems: s.gems, xp: xp }, before = shown || now;
+      shown = now;
+      function bump(key) { return now[key] > before[key] ? ' bump' : ''; }
       document.getElementById('top').innerHTML =
-        '<span class="pill streak" title="Reeks">' + UI.icon('flame', 24) + '<b>' + DS.store.streakNow() + '</b></span>' +
-        '<span class="pill gems" title="Edelstenen">' + UI.icon('gem', 24) + '<b>' + s.gems + '</b></span>' +
-        '<span class="pill xp" title="Dagdoel">' + UI.icon('bolt', 24) + '<b>' + xp + '/' + goal + '</b></span>' +
+        '<span class="pill streak' + (now.streak ? ' lit' : '') + bump('streak') + '" title="Reeks">' + UI.icon('flame', 24) + '<b>' + now.streak + '</b></span>' +
+        '<span class="pill gems' + bump('gems') + '" title="Edelstenen">' + UI.icon('gem', 24) + '<b>' + s.gems + '</b></span>' +
+        '<span class="pill xp' + bump('xp') + '" title="Dagdoel">' + UI.icon('bolt', 24) + '<b>' + xp + '/' + goal + '</b></span>' +
         '<span class="goal-bar"><span style="width:' + Math.min(100, Math.round(100 * xp / goal)) + '%"></span></span>';
     },
 
@@ -30,6 +34,7 @@
       scroll[tab] = window.scrollY;
       tab = name;
       app.render();
+      document.getElementById('view').classList.add('enter');
       window.scrollTo(0, scroll[name] || 0);
     },
 

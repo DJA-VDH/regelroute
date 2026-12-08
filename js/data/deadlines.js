@@ -20,6 +20,11 @@
   DS.deadlines = [
     { id: 'py1', start: '2026-11-24', title: 'Python-opdracht 1 inleveren', kind: 'deliverable' },
 
+    /* prep: de planning zet deze hoofdstukken vóór de toets (Modelling Workshops 1 t/m 9 en MSS 12) */
+    { id: 'modelexam', start: '2026-12-15', title: 'Tentamen modelleren', kind: 'exam',
+      prep: ['u02', 'u03', 'u04', 'u08', 'u14', 'u15'], label: 'het tentamen modelleren (15 dec)',
+      note: 'Tijd en lokaal: zie je digirooster.' },
+
     { id: 'lec4', start: '2026-12-17', title: 'College: systeemkarakteristieken', kind: 'lecture' },
     { id: 'lec5', start: '2027-01-05', title: 'College: frequentie-analyse', kind: 'lecture' },
     { id: 'lec6', start: '2027-01-12', title: 'College: PID-tuning (Ziegler–Nichols)', kind: 'lecture' },

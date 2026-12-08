@@ -50,9 +50,30 @@
     root.appendChild(plan);
 
     var pref = card('Voorkeuren');
-    pref.appendChild(toggle('Alles ontgrendelen', s.unlockAll, function (v) { s.unlockAll = v; DS.store.save(); }));
     pref.appendChild(toggle('Geluid', s.sound, function (v) { s.sound = v; DS.store.save(); }));
     root.appendChild(pref);
+
+    var own = DS.personal.current();
+    var mine = card('Eigen les', '<p class="sub">Een privéles uit een bestand. Hij blijft alleen op dit apparaat en staat niet online.</p>' +
+      (own ? '<p>Geladen: <b>' + UI.esc(own.title) + '</b></p>' : ''));
+    var file = UI.el('input');
+    file.type = 'file';
+    file.accept = '.json,application/json';
+    file.hidden = true;
+    file.addEventListener('change', function () {
+      if (!file.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (DS.personal.save(String(reader.result))) window.location.reload();
+        else UI.toast('Dit is geen geldig lesbestand.');
+        file.value = '';
+      };
+      reader.readAsText(file.files[0]);
+    });
+    mine.appendChild(file);
+    mine.appendChild(button(own ? 'Ander bestand laden' : 'Laad lesbestand', 'blue', function () { file.click(); }));
+    if (own) mine.appendChild(button('Verwijder', 'ghost', function () { DS.personal.remove(); window.location.reload(); }));
+    root.appendChild(mine);
 
     var url = window.location.origin + window.location.pathname;
     var local = /^(localhost|127\.|\[::1\])/.test(window.location.hostname) || window.location.protocol === 'file:';

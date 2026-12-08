@@ -22,16 +22,18 @@
     var queue = session.items.slice();
     var total = queue.length, done = 0, firstCorrect = 0, firstScore = 0;
     var log = [], timer = null, closed = false;
+    var combo = 0, bestCombo = 0, milestone = false; /* goede antwoorden op een rij */
     var started = Date.now();
 
     var root = UI.el('div', 'player');
     root.innerHTML =
       '<header class="player-head">' +
       '<button type="button" class="icon-btn" data-act="quit" aria-label="Stoppen">' + UI.icon('close', 22) + '</button>' +
-      '<div class="progress"><div class="progress-fill"></div></div>' +
+      '<div class="progress"><div class="progress-fill"></div></div><span class="combo-label" aria-live="polite"></span>' +
       (exam ? '<span class="timer"></span>' : '') +
       (session.lesson && session.lesson.theory && !exam ? '<button type="button" class="icon-btn" data-act="theory" aria-label="Uitleg">' + UI.icon('book', 22) + '</button>' : '') +
-      '</header><main class="player-body"></main><footer class="player-foot"></footer>';
+      '</header><div class="player-stage"><main class="player-body"></main><div class="aura" aria-hidden="true"></div></div>' +
+      '<footer class="player-foot"></footer>';
     document.body.appendChild(root);
     document.body.classList.add('playing');
 
@@ -75,6 +77,23 @@
       fill.style.width = Math.round(100 * done / Math.max(1, done + queue.length)) + '%';
     }
 
+    /* vanaf 3 op een rij komt er energie om de opgave; bij 5 en 10 wordt die sterker */
+    function showCombo() {
+      root.classList.toggle('combo', combo >= 3);
+      root.classList.toggle('hot', combo >= 5 && combo < 10);
+      root.classList.toggle('mega', combo >= 10);
+      root.querySelector('.combo-label').textContent = combo >= 3 ? '⚡ ' + combo + ' op een rij' : '';
+    }
+
+    function updateCombo(ok) {
+      combo = ok ? combo + 1 : 0;
+      bestCombo = Math.max(bestCombo, combo);
+      milestone = combo === 3 || (combo > 0 && combo % 5 === 0);
+      showCombo();
+      if (combo >= 3) window.setTimeout(UI.lightning.now, 150); /* meteen een schicht, niet pas bij de volgende ronde */
+      if (milestone) UI.fx.pop(combo + ' op een rij!', combo >= 10 ? 'purple' : combo >= 5 ? '' : 'cyan');
+    }
+
     function button(label, cls, fn) {
       var b = UI.el('button', 'btn ' + cls, label);
       b.type = 'button';
@@ -86,12 +105,18 @@
       foot.innerHTML = '';
       var box = UI.el('div', 'feedback ' + (ok ? 'good' : 'bad'));
       var title = ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'Niet helemaal';
-      var html = '<div class="fb-head">' + UI.mascot(ok ? 'juicht' : 'verdrietig', 52) + '<h3>' + title + '</h3></div>';
+      var html = '<div class="fb-head">' + UI.mascot(!ok ? 'verdrietig' : combo >= 3 ? 'vuur' : 'juicht', 68) + '<h3>' + title + '</h3></div>';
       if (!ok && res.expectedHtml && q.type !== 'flash') html += '<div class="expected"><b>Juiste antwoord:</b> ' + res.expectedHtml + '</div>';
       if (q.explain) html += '<div class="explain">' + UI.t(q.explain) + '</div>';
       box.innerHTML = '<div class="fb-scroll">' + html + '</div>';
       box.appendChild(button('Ga door', ok ? 'green' : 'red', onNext));
       foot.appendChild(box);
+      if (ok) window.setTimeout(function () {
+        if (closed || !box.parentNode) return;
+        UI.fx.burst(box.querySelector('.mascot'), null, combo >= 5 ? 22 : 12);
+        var hit = body.querySelector('.option.right, .answer-input.right, .drop.right');
+        if (hit) UI.fx.burst(hit, '#93d334', 10);
+      }, 260);
     }
 
     function check(q, response) {
@@ -125,6 +150,7 @@
         var again = DS.engine.requeue(item);
         if (again) queue.push(again);
       }
+      if (!exam) updateCombo(ok);
       progress();
     }
 
@@ -149,7 +175,7 @@
         settle(item, res.correct, res.correct ? 1 : 0, response, res);
         if (exam) { next(); return; }
         ctl.reveal(res);
-        UI.sound(res.correct ? 'goed' : 'fout');
+        UI.sound(!res.correct ? 'fout' : milestone ? 'combo' : 'goed');
         feedback(res.correct, q, res, next);
       }
 
@@ -237,7 +263,14 @@
       if (timer) window.clearInterval(timer);
       queue = [];
       var shown = exam ? total : log.length;
+      var goal = DS.store.get().settings.dailyGoal, xpBefore = DS.store.dailyXP(), streakBefore = DS.store.streakNow();
+      combo = 0;
+      showCombo();
       var result = DS.engine.finish(session, exam ? Math.round(firstScore) : firstCorrect, shown);
+      var badges = '', days = DS.store.streakNow();
+      if (days > streakBefore) badges += '<span class="done-badge">' + UI.icon('flame', 22) + days + (days === 1 ? ' dag' : ' dagen') + ' reeks!</span>';
+      if (xpBefore < goal && DS.store.dailyXP() >= goal) badges += '<span class="done-badge goal">' + UI.icon('bolt', 22) + 'Dagdoel gehaald!</span>';
+      if (bestCombo >= 3) badges += '<span class="done-badge goal">' + UI.icon('star', 22, 'on') + bestCombo + ' op een rij</span>';
       var pct = Math.round(result.accuracy * 100);
       fill.style.width = '100%';
       var mins = Math.max(1, Math.round((Date.now() - started) / 60000));
@@ -253,7 +286,7 @@
         '<h2>' + title + '</h2>' + (stars ? '<div class="done-stars">' + stars + '</div>' : '') +
         '<div class="stat-row"><div class="stat xp"><span>XP</span><b>+' + result.xp + '</b></div>' +
         '<div class="stat acc"><span>Score</span><b>' + pct + '%</b></div>' +
-        '<div class="stat time"><span>Tijd</span><b>' + mins + ' min</b></div></div>';
+        '<div class="stat time"><span>Tijd</span><b>' + mins + ' min</b></div></div>' + badges;
       if (exam) {
         html += '<p>Indicatie cijfer: <b>' + (1 + 9 * firstScore / Math.max(1, total)).toFixed(1).replace('.', ',') + '</b></p>';
         html += '<div class="exam-review">' + log.map(function (r, n) {
@@ -272,6 +305,8 @@
       }
       body.innerHTML = html + '</div>';
       body.scrollTop = 0;
+      UI.fx.countUp(body.querySelector('.stat.xp b'), result.xp, '+');
+      if (result.passed && pct >= 50) UI.fx.confetti(result.stars === 3 ? 110 : 60);
       foot.innerHTML = '';
       foot.appendChild(button('Verder', 'green', close));
       if (session.kind === 'lesson' && pct < 100) {
@@ -293,7 +328,8 @@
           theoryHtml(l.theory);
         foot.appendChild(button('Start proeftentamen', 'green', function () { started = Date.now(); next(); }));
       } else if (session.kind === 'lesson' && l.theory && l.theory.length && !(prog && prog.attempts)) {
-        body.innerHTML = '<h2 class="lesson-title">' + UI.t(l.title) + '</h2>' + theoryHtml(l.theory);
+        body.innerHTML = '<div class="says">' + UI.mascot('blij', 92) + '<p>Eerst even lezen, daarna gaan we oefenen!</p></div>' +
+          '<h2 class="lesson-title">' + UI.t(l.title) + '</h2>' + theoryHtml(l.theory);
         foot.appendChild(button('Start de opgaven', 'green', next));
       } else next();
     }

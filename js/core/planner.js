@@ -22,7 +22,7 @@
 
   function resolve(d, settings) {
     var out = { id: d.id, title: d.title, kind: d.kind, resit: !!d.resit, note: d.note || '', checklist: d.checklist || null,
-      start: d.start, end: d.end || null, groupUnknown: false };
+      start: d.start, end: d.end || null, groupUnknown: false, prep: d.prep || null };
     if (d.id === 'reflect') {
       out.start = settings.reflectionDate ? D().add(settings.reflectionDate, -1) : null;
     }
@@ -74,7 +74,20 @@
     };
   }
 
-  function collect(state, units, today, info) {
+  /* Hoofdstukken die vóór een eigen toets af moeten (deadline met 'prep'). Na die dag geldt weer de gewone planning. */
+  function prepMap(deadlines, today) {
+    var map = {};
+    (deadlines || []).forEach(function (d) {
+      if (!d.prep || !d.start || d.start.slice(0, 10) <= today) return;
+      var due = D().add(d.start.slice(0, 10), -1);
+      d.prep.forEach(function (unit) {
+        if (!map[unit] || due < map[unit].due) map[unit] = { due: due, track: d.id, label: d.label || d.title };
+      });
+    });
+    return map;
+  }
+
+  function collect(state, units, today, info, prep) {
     var list = [], doneToday = [];
     units.forEach(function (u) {
       u.lessons.forEach(function (l, i) {
@@ -93,6 +106,14 @@
           item.sort = '2027-01-28';
         }
         if (!item.due && due < today) item.sort = '2027-03-01';
+        /* geldt ook met 'minder belangrijke lessen later': dat gewicht gaat over het tentamen in januari */
+        var first = prep[u.id];
+        if (first) {
+          item.track = first.track;
+          item.label = first.label;
+          item.due = first.due;
+          item.sort = '2026-01-01';
+        }
         list.push(item);
       });
     });
@@ -120,7 +141,8 @@
       if (e.kind === 'deliverable' || e.kind === 'exam' || e.kind === 'presentation') {
         var day = e.start.slice(0, 10);
         busy[day] = e.title;
-        busy[D().add(day, -1)] = busy[D().add(day, -1)] || ('Morgen: ' + e.title);
+        /* de dag voor een toets met eigen leerstof is juist een volle studiedag */
+        if (!e.prep) busy[D().add(day, -1)] = busy[D().add(day, -1)] || ('Morgen: ' + e.title);
       }
     });
     horizon = D().add(today, 21) > '2027-02-28' ? D().add(today, 21) : '2027-02-28';
@@ -169,7 +191,7 @@
 
   function build(state, units, deadlines, today) {
     var info = trackInfo(state.settings, today);
-    var got = collect(state, units, today, info);
+    var got = collect(state, units, today, info, prepMap(deadlines, today));
     var days, rest, late;
 
     function attempt(compare) {
@@ -222,7 +244,7 @@
       }, 0);
       var needed = effective > 0 ? Math.ceil((minutes / effective + 10) / 5) * 5 : 999;
       if (needed <= state.settings.minutesPerDay) needed = state.settings.minutesPerDay + 5;
-      warnings.push({ track: it.track, due: it.due, label: TRACK_LABEL[it.track] || 'je deadline', needed: needed });
+      warnings.push({ track: it.track, due: it.due, label: it.label || TRACK_LABEL[it.track] || 'je deadline', needed: needed, prep: !!it.label });
     });
 
     return {

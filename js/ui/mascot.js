@@ -25,7 +25,7 @@
   }
 
   function eye(x, mood) {
-    if (mood === 'juicht') {
+    if (mood === 'juicht' || mood === 'dans') {
       return '<path d="M' + (x - 8) + ' 58q8 -11 16 0" fill="none" stroke="' + INK + '" stroke-width="4.5" stroke-linecap="round"/>';
     }
     var dx = mood === 'denkt' ? 2.5 : 0, dy = mood === 'denkt' ? -2.5 : mood === 'verdrietig' ? 2.5 : 0;
@@ -35,10 +35,11 @@
       '<circle cx="' + (x + dx - 2.4) + '" cy="' + (59 + dy) + '" r="1.3" fill="#fff"/>';
   }
 
-  /* mood: 'blij' | 'verdrietig' | 'denkt' | 'juicht' | 'vuur' */
+  /* mood: 'blij' | 'verdrietig' | 'denkt' | 'juicht' | 'vuur' | 'dans' */
   UI.mascot = function (mood, size) {
     mood = mood || 'blij';
     size = size || 96;
+    var face = mood === 'dans' ? 'juicht' : mood; /* dansen doet hij met een juichgezicht */
 
     var mouth = {
       blij: '<path d="M52 72q8 9 16 0" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>',
@@ -46,7 +47,7 @@
       denkt: '<path d="M55 75h11" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>',
       juicht: '<path d="M50 70q10 17 20 0z" fill="' + INK + '" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M55 77q5 -4 10 0q-5 5 -10 0z" fill="#ff7b8a"/>',
       vuur: '<path d="M50 71q10 12 20 0z" fill="#fff" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>'
-    }[mood];
+    }[face];
 
     var brows = {
       verdrietig: '<path d="M39 43l14 -5M81 43l-14 -5" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>',
@@ -59,13 +60,14 @@
       verdrietig: arm('M38 86Q29 94 29 104', 29, 104) + arm('M82 86Q91 94 91 104', 91, 104),
       denkt: arm('M38 84Q27 90 25 100', 25, 100),
       juicht: arm('M38 84Q18 76 16 58', 16, 58, 'pd-cheer-l') + arm('M82 84Q102 76 104 58', 104, 58, 'pd-cheer-r'),
+      dans: arm('M38 84Q18 84 14 68', 14, 68, 'pd-arm-l') + arm('M82 84Q102 84 106 68', 106, 68, 'pd-arm-r'),
       vuur: arm('M38 84Q20 86 18 72', 18, 72, 'pd-cheer-l') + arm('M82 84Q102 76 103 62', 103, 62, 'pd-cheer-r') + '<g class="pd-cheer-r">' + plug(105, 53) + '</g>'
     }[mood];
 
     /* bij 'denkt' ligt de rechterpoot voor de snuit, dus na het hoofd tekenen */
     var front = mood === 'denkt' ? arm('M84 90Q92 86 78 79', 76, 78) : '';
 
-    var sparks = mood === 'juicht' || mood === 'vuur'
+    var sparks = face === 'juicht' || mood === 'vuur'
       ? bolt(10, 26, 1.1, '#ffc800', 'pd-spark') + bolt(111, 28, .9, '#6ff3ff', 'pd-spark late') + bolt(112, 100, .8, '#ffc800', 'pd-spark late') + bolt(8, 96, .8, '#6ff3ff', 'pd-spark')
       : mood === 'verdrietig' ? '<path class="pd-tear" d="M39 66q5 8 0 10q-5 -2 0 -10z" fill="#6fd0ff"/>' : '';
 
@@ -73,7 +75,7 @@
       '<ellipse cx="60" cy="119" rx="32" ry="4.5" fill="#000" opacity=".25"/>' +
       '<g class="pd-all">' +
       /* lijf, overall en voeten */
-      '<ellipse cx="47" cy="114" rx="12" ry="7" fill="' + INK + '"/><ellipse cx="73" cy="114" rx="12" ry="7" fill="' + INK + '"/>' +
+      '<ellipse class="pd-foot-l" cx="47" cy="114" rx="12" ry="7" fill="' + INK + '"/><ellipse class="pd-foot-r" cx="73" cy="114" rx="12" ry="7" fill="' + INK + '"/>' +
       '<g class="pd-body"><path d="M35 94q0-20 25-20t25 20v13q0 6-7 6H42q-7 0-7-6z" fill="' + FUR + '"/>' +
       '<path d="M35 95h50v12q0 6-7 6H65l-5-6-5 6H42q-7 0-7-6z" fill="' + SUIT + '"/>' +
       '<path d="M41 78l8 12M79 78l-8 12" stroke="' + SUIT_DARK + '" stroke-width="5" stroke-linecap="round"/>' +
@@ -164,25 +166,76 @@
     window.setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
   };
 
-  var audio = null;
-  /* kind: 'goed' | 'fout' | 'klaar' | 'combo' */
+  /* Eigen geluidjes in de stijl van een vrolijke taal-app, ter plekke opgebouwd (geen geluidsbestanden).
+     Elke toon: [frequentie in Hz, begin in s, duur in s, volume]. */
+  var SOUNDS = {
+    goed: { timbre: 'bel', notes: [[784, 0, .22, .2], [1175, .085, .45, .3]] },
+    fout: { timbre: 'zacht', notes: [[233, 0, .2, .3], [185, .13, .34, .3]] },
+    combo: { timbre: 'bel', notes: [[784, 0, .16, .18], [988, .06, .16, .2], [1175, .12, .18, .22], [1568, .18, .5, .26],
+      [1976, .25, .3, .1], [2349, .31, .35, .08]] },
+    klaar: { timbre: 'bel', notes: [[523, 0, .25, .22], [659, .1, .25, .22], [784, .2, .25, .22], [1047, .3, .3, .24],
+      [523, .46, .9, .13], [659, .46, .9, .13], [784, .46, .9, .13], [1047, .46, .9, .16],
+      [2093, .54, .4, .07], [2637, .63, .45, .05]] },
+    /* perfecte les: een huppelend deuntje op de maat van het dansje, met een slotakkoord */
+    feest: { timbre: 'bel', notes: [[523, 0, .2, .24], [659, .25, .2, .2], [784, .375, .2, .2], [1047, .5, .3, .24],
+      [880, .75, .2, .2], [1047, 1, .2, .22], [880, 1.125, .2, .18], [1175, 1.25, .3, .24],
+      [262, 0, .3, .16], [392, .5, .3, .16], [349, 1, .3, .16],
+      [523, 1.6, 1.1, .12], [784, 1.6, 1.1, .12], [1047, 1.6, 1.1, .14], [1319, 1.6, 1.1, .14],
+      [2093, 1.72, .4, .06], [2637, 1.84, .4, .05], [3136, 1.96, .5, .04]] }
+  };
+  /* boventonen: [veelvoud, volume, deel van de duur]; hoge boventonen sterven sneller uit, zoals bij een marimba */
+  var TIMBRE = {
+    bel: { wave: 'sine', attack: .006, partials: [[1, 1, 1], [2, .22, .6], [4, .1, .22]] },
+    zacht: { wave: 'triangle', attack: .014, lowpass: 1100, partials: [[1, 1, 1], [2, .35, .7]] }
+  };
+
+  /* alle tonen samen door één uitgang met compressor, zodat akkoorden niet gaan kraken */
+  UI.soundBus = function (ctx) {
+    var gain = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+    gain.gain.value = .8;
+    gain.connect(comp);
+    comp.connect(ctx.destination);
+    return gain;
+  };
+
+  /* zet een geluid klaar in ctx (ook een OfflineAudioContext); geeft de duur in seconden */
+  UI.soundInto = function (ctx, out, kind) {
+    var s = SOUNDS[kind];
+    if (!s) return 0;
+    var tim = TIMBRE[s.timbre], start = ctx.currentTime + .02, length = 0, dest = out;
+    if (tim.lowpass) {
+      dest = ctx.createBiquadFilter();
+      dest.type = 'lowpass';
+      dest.frequency.value = tim.lowpass;
+      dest.connect(out);
+    }
+    s.notes.forEach(function (n) {
+      var at = start + n[1];
+      tim.partials.forEach(function (p) {
+        var o = ctx.createOscillator(), g = ctx.createGain(), stop = at + n[2] * p[2];
+        o.type = tim.wave;
+        o.frequency.value = n[0] * p[0];
+        g.gain.setValueAtTime(.0001, at);
+        g.gain.linearRampToValueAtTime(n[3] * p[1], at + tim.attack);
+        g.gain.exponentialRampToValueAtTime(.0001, stop);
+        o.connect(g); g.connect(dest);
+        o.start(at); o.stop(stop + .02);
+      });
+      length = Math.max(length, n[1] + n[2]);
+    });
+    return length;
+  };
+
+  var audio = null, bus = null;
+  /* kind: 'goed' | 'fout' | 'klaar' | 'combo' | 'feest' */
   UI.sound = function (kind) {
     if (!DS.store.get().settings.sound) return;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try {
-      audio = audio || new AC();
+      if (!audio) { audio = new AC(); bus = UI.soundBus(audio); }
       if (audio.state === 'suspended') audio.resume();
-      var notes = { goed: [660, 880], fout: [220, 170], klaar: [523, 659, 784, 1047], combo: [784, 988, 1175, 1568] }[kind] || [440];
-      notes.forEach(function (f, i) {
-        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.1;
-        o.type = kind === 'fout' ? 'square' : 'triangle';
-        o.frequency.value = f;
-        g.gain.setValueAtTime(kind === 'fout' ? 0.05 : 0.12, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-        o.connect(g); g.connect(audio.destination);
-        o.start(t); o.stop(t + 0.2);
-      });
+      UI.soundInto(audio, bus, kind);
     } catch (e) { /* geluid is niet belangrijk */ }
   };
 })();

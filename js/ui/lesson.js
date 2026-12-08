@@ -22,7 +22,8 @@
     var queue = session.items.slice();
     var total = queue.length, done = 0, firstCorrect = 0, firstScore = 0;
     var log = [], timer = null, closed = false;
-    var combo = 0, bestCombo = 0, milestone = false; /* goede antwoorden op een rij */
+    /* goede antwoorden op een rij: loopt door in de volgende les, tot je een fout maakt (toetsen tellen niet mee) */
+    var combo = exam ? 0 : DS.store.get().combo || 0, bestCombo = 0, milestone = false;
     var started = Date.now();
 
     var root = UI.el('div', 'player');
@@ -88,6 +89,8 @@
     function updateCombo(ok) {
       combo = ok ? combo + 1 : 0;
       bestCombo = Math.max(bestCombo, combo);
+      DS.store.get().combo = combo;
+      DS.store.save();
       milestone = combo === 3 || (combo > 0 && combo % 5 === 0);
       showCombo();
       if (combo >= 3) window.setTimeout(UI.lightning.now, 150); /* meteen een schicht, niet pas bij de volgende ronde */
@@ -132,6 +135,7 @@
       if (closed) return;
       progress();
       if (!queue.length) { finish(); return; }
+      showCombo(); /* een meegenomen reeks is meteen bij de eerste opgave te zien */
       var item = queue.shift();
       if (item.q.type === 'steps') runSteps(item); else runSingle(item);
     }
@@ -282,8 +286,15 @@
         var k;
         for (k = 1; k <= 3; k++) stars += UI.icon('star', 44, k <= result.stars ? 'on' : 'off');
       }
-      var html = '<div class="done-screen">' + UI.mascot(result.passed && pct >= 50 ? 'juicht' : 'denkt', 140) +
-        '<h2>' + title + '</h2>' + (stars ? '<div class="done-stars">' + stars + '</div>' : '') +
+      /* alles in één keer goed: Pidi viert een feestje */
+      var perfect = session.kind === 'lesson' && shown > 0 && firstCorrect === shown;
+      var hero = perfect
+        ? '<div class="party" aria-hidden="true"><i class="beam a"></i><i class="beam b"></i><i class="beam c"></i>' +
+          '<span class="note a">♪</span><span class="note b">♫</span><span class="note c">♪</span><span class="note d">♬</span>' +
+          '<i class="floor"></i><div class="dancer">' + UI.mascot('dans', 170) + '</div></div>'
+        : UI.mascot(result.passed && pct >= 50 ? 'juicht' : 'denkt', 140);
+      var html = '<div class="done-screen">' + hero +
+        '<h2' + (perfect ? ' class="perfect-title">Perfecte les!' : '>' + title) + '</h2>' + (stars ? '<div class="done-stars">' + stars + '</div>' : '') +
         '<div class="stat-row"><div class="stat xp"><span>XP</span><b>+' + result.xp + '</b></div>' +
         '<div class="stat acc"><span>Score</span><b>' + pct + '%</b></div>' +
         '<div class="stat time"><span>Tijd</span><b>' + mins + ' min</b></div></div>' + badges;
@@ -316,7 +327,8 @@
           UI.play(DS.engine.buildSession(id));
         }));
       }
-      UI.sound('klaar');
+      UI.sound(perfect ? 'feest' : 'klaar');
+      if (perfect) window.setTimeout(function () { if (!closed) UI.fx.confetti(80); }, 1900);
     }
 
     function intro() {

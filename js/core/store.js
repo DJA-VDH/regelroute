@@ -49,6 +49,7 @@
     return {
       v: 1, xp: 0, gems: 0,
       streak: { count: 0, last: null },
+      combo: 0, /* goede antwoorden op een rij, over de lessen heen */
       daily: { date: null, xp: 0 },
       lessons: {}, items: {}, skips: {},
       settings: {

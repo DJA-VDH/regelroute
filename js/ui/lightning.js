@@ -7,6 +7,7 @@
   var UI = DS.ui = DS.ui || {};
   var NS = 'http://www.w3.org/2000/svg';
   var LIFE = 1050;         /* ms: over de knop lopen, staart intrekken, wegstuiteren */
+  var STREAK = 1.6;        /* tijdens een reeks goede antwoorden loopt de schicht zoveel langzamer */
   var RUN = .56, GONE = .72; /* aandeel van LIFE waarop de kop aankomt en de staart binnen is */
   var NUB = 17;            /* px dat overblijft om weg te stuiteren: het krulletje */
   var MAX_ACTIVE = 3;
@@ -92,7 +93,7 @@
     return pts.concat([c, [c[0] + Math.cos(dir + 3.5 * turn) * 8, c[1] + Math.sin(dir + 3.5 * turn) * 8]]);
   }
 
-  function bolt(svg, path, color, width) {
+  function bolt(svg, path, color, width, life) {
     var pts = hook(path), d = line(pts), end = pts[pts.length - 1];
     var g = el('g', {}, svg), len = 0;
     /* gloed, dunne staart, middenstuk en dikke kop: samen loopt de schicht taps toe */
@@ -107,10 +108,10 @@
         { strokeDashoffset: seg - len, offset: RUN },
         { strokeDashoffset: NUB - len, offset: GONE },
         { strokeDashoffset: NUB - len, offset: 1 }
-      ], { duration: LIFE, fill: 'both' });
+      ], { duration: life, fill: 'both' });
       if (nr === 0) { /* de gloed dooft voordat het krulletje wegspringt */
         p.animate([{ opacity: layer[2], offset: 0 }, { opacity: layer[2], offset: RUN }, { opacity: 0, offset: GONE - .05 }, { opacity: 0, offset: 1 }],
-          { duration: LIFE, fill: 'both' });
+          { duration: life, fill: 'both' });
       }
     });
     /* de stuiter aan het eind */
@@ -122,7 +123,7 @@
       { transform: 'scale(.75)', opacity: 1, offset: .88 },
       { transform: 'scale(1.1)', opacity: .8, offset: .94 },
       { transform: 'scale(0)', opacity: 0, offset: 1 }
-    ], { duration: LIFE, fill: 'both' });
+    ], { duration: life, fill: 'both' });
     /* losse vonkjes die wegspringen */
     var i;
     for (i = 0; i < 3; i++) {
@@ -135,7 +136,7 @@
         { transform: 'translate(0,0)', opacity: 0, offset: GONE },
         { transform: move, opacity: 1, offset: .87, easing: 'ease-in' },
         { transform: move, opacity: 0, offset: 1 }
-      ], { duration: LIFE, fill: 'both' });
+      ], { duration: life, fill: 'both' });
     }
   }
 
@@ -147,18 +148,19 @@
     var color = host.classList.contains('aura') ? (window.getComputedStyle(host).getPropertyValue('--aura').trim() || '#8ff4ff')
       : host.classList.contains('pop-btn') ? '#6ee8fb' : '#a5f7ff';
     var width = h < 24 ? 4 : 5.5;
+    var life = host.closest('.player.combo') ? LIFE * STREAK : LIFE;
     var svg = el('svg', { 'class': 'strike', width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true' }, host);
-    paths(host, w, h).forEach(function (pts) { bolt(svg, pts, color, width); });
+    paths(host, w, h).forEach(function (pts) { bolt(svg, pts, color, width, life); });
     /* de knop veert even mee als de schicht verdwijnt */
     if (host.classList.contains('node') || host.classList.contains('btn') || host.classList.contains('pop-btn')) {
       host.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(.98)' }, { transform: 'scale(1)' }],
-        { duration: 260, delay: LIFE * GONE });
+        { duration: 260, delay: life * GONE });
     }
     active++;
     window.setTimeout(function () {
       active--;
       if (svg.parentNode) svg.parentNode.removeChild(svg);
-    }, LIFE + 40);
+    }, life + 40);
     return svg;
   }
 
@@ -175,7 +177,7 @@
     if (document.hidden) return;
     var hosts = Array.prototype.filter.call(document.querySelectorAll(TARGETS), visible);
     if (hosts.length > 1) hosts = hosts.filter(function (h) { return h !== last; }); /* niet twee keer achter elkaar dezelfde */
-    var n = document.querySelector('.player.combo') && Math.random() < .35 ? 2 : 1;
+    var n = document.querySelector('.player.combo') && Math.random() < .15 ? 2 : 1;
     while (hosts.length && n-- > 0 && active < MAX_ACTIVE) {
       last = hosts.splice(Math.floor(Math.random() * hosts.length), 1)[0];
       strike(last);
@@ -184,9 +186,9 @@
 
   function loop() {
     var busy = document.querySelector('.player.combo');
-    window.setTimeout(function () { strikeSome(); loop(); }, busy ? rnd(350, 1100) : rnd(1500, 2800));
+    window.setTimeout(function () { strikeSome(); loop(); }, busy ? rnd(1100, 2200) : rnd(1500, 2800));
   }
   loop();
 
-  UI.lightning = { strike: strike, now: strikeSome, LIFE: LIFE };
+  UI.lightning = { strike: strike, now: strikeSome, LIFE: LIFE, STREAK: STREAK };
 })();

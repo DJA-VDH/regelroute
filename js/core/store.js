@@ -47,7 +47,7 @@
 
   function defaults() {
     return {
-      v: 1, xp: 0, gems: 0,
+      v: 1, xp: 0, gems: 0, epoch: 0, modified: 0,
       streak: { count: 0, last: null },
       combo: 0, /* goede antwoorden op een rij, over de lessen heen */
       daily: { date: null, xp: 0 },
@@ -75,23 +75,53 @@
   }
 
   var state = null;
+  var lastJson = null; /* inhoud bij de laatste save, zonder tijdstempel */
+  var listeners = [];
+
+  /* Inhoud zonder 'modified', om echte wijzigingen te herkennen (render slaat ook op zonder iets te veranderen). */
+  function content(s) {
+    return JSON.stringify(s, function (k, v) { return this === s && k === 'modified' ? undefined : v; });
+  }
 
   var Store = DS.store = {
     KEY: KEY,
     defaults: defaults,
+    onChange: listeners,
     get: function () {
       if (state) return state;
       var raw = null;
       try { raw = JSON.parse(window.localStorage.getItem(KEY)); } catch (e) { raw = null; }
       state = merge(defaults(), raw);
+      lastJson = content(state);
       return state;
     },
     save: function () {
-      try { window.localStorage.setItem(KEY, JSON.stringify(Store.get())); } catch (e) { /* vol of geblokkeerd */ }
+      var s = Store.get(), j = content(s), changed = j !== lastJson;
+      if (changed) { s.modified = Date.now(); lastJson = j; }
+      try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* vol of geblokkeerd */ }
+      if (changed) listeners.forEach(function (fn) { try { fn(); } catch (e) { /* een luisteraar mag het opslaan niet breken */ } });
     },
+    /* Bewust wissen: nieuw 'epoch' zodat andere apparaten hun oude voortgang niet terugzetten. */
     reset: function () {
       state = defaults();
+      state.epoch = Date.now();
+      lastJson = null;
       Store.save();
+    },
+    /* Alleen dit apparaat leegmaken (ander account); zonder iets naar de cloud te sturen. */
+    clearLocal: function () {
+      state = defaults();
+      lastJson = content(state);
+      try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* vol of geblokkeerd */ }
+    },
+    normalize: function (data) { return merge(defaults(), data); },
+    /* Samengevoegde voortgang uit de cloud overnemen; hetzelfde object blijft staan, andere modules houden verwijzingen. */
+    applyRemote: function (data) {
+      var s = Store.get(), next = merge(defaults(), data);
+      Object.keys(s).forEach(function (k) { delete s[k]; });
+      Object.keys(next).forEach(function (k) { s[k] = next[k]; });
+      lastJson = content(s);
+      try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* vol of geblokkeerd */ }
     },
     exportCode: function () {
       var bytes = new TextEncoder().encode(JSON.stringify(Store.get()));

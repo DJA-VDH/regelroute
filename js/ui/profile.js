@@ -29,6 +29,68 @@
     } else UI.toast('Selecteer de tekst en kopieer hem zelf.');
   }
 
+  function statusText(st) {
+    if (st.state === 'busy') return 'Bezig met synchroniseren…';
+    if (st.state === 'offline') return 'Geen verbinding. Het wordt later automatisch gedaan.';
+    if (st.state === 'error') return 'Synchroniseren mislukte: ' + st.error;
+    if (st.state === 'out') return st.error;
+    if (st.at) return 'Gesynchroniseerd om ' + DS.date.pad(st.at.getHours()) + ':' + DS.date.pad(st.at.getMinutes()) + '.';
+    return 'Wacht op de eerste synchronisatie.';
+  }
+
+  /* Account en synchronisatie tussen apparaten; verborgen zolang de cloud niet is ingesteld. */
+  function accountCard() {
+    var Y = DS.sync;
+    var box = card('Account');
+    var msg = UI.el('p', 'sub');
+    msg.setAttribute('role', 'status');
+    function say(t) { msg.textContent = t || ''; }
+
+    if (Y.user()) {
+      box.appendChild(UI.el('p', null, 'Ingelogd als <b>' + UI.esc(Y.user()) + '</b>. Je voortgang wordt automatisch gesynchroniseerd.'));
+      var st = UI.el('p', 'sub', UI.esc(statusText(Y.status())));
+      box.appendChild(st);
+      Y.onChange(function (i) { if (!st.isConnected) return false; st.textContent = statusText(i); return true; });
+      box.appendChild(button('Nu synchroniseren', 'blue', function () { Y.now(); }));
+      box.appendChild(button('Uitloggen', 'ghost', function () { Y.signOut().then(function () { DS.app.render(true); }); }));
+      box.appendChild(button('Account verwijderen', 'red', function () {
+        var m = UI.sheet('<h3>Account verwijderen?</h3><p>Je account en je opgeslagen voortgang online worden gewist. De voortgang op dit apparaat blijft staan. Dit kun je niet terugdraaien.</p>' +
+          '<button type="button" class="btn red" data-yes>Ja, verwijder</button><button type="button" class="btn ghost" data-close>Annuleren</button>');
+        m.el.querySelector('[data-yes]').addEventListener('click', function () {
+          Y.deleteAccount().then(function () { m.close(); DS.app.render(true); UI.toast('Account verwijderd'); },
+            function (e) { m.close(); UI.toast(e.message); });
+        });
+      }));
+      return box;
+    }
+
+    box.appendChild(UI.el('p', 'sub', 'Log in om je voortgang tussen je telefoon en computer te delen. Je hebt geen e-mailadres nodig. Zonder account werkt alles zoals eerst.'));
+    var form = UI.el('form', 'account-form');
+    form.innerHTML =
+      '<label class="field"><span>Gebruikersnaam</span><input name="u" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"></label>' +
+      '<label class="field"><span>Wachtwoord</span><input name="p" type="password" autocomplete="current-password" maxlength="72"></label>';
+    var busy = false;
+    function go(fn, pwAuto) {
+      if (busy) return;
+      var u = form.elements.u.value, p = form.elements.p.value;
+      busy = true;
+      say('Even geduld…');
+      form.elements.p.setAttribute('autocomplete', pwAuto);
+      fn.call(Y, u, p).then(function () { busy = false; DS.app.render(true); UI.toast('Ingelogd'); },
+        function (e) { busy = false; say(e.message); });
+    }
+    var login = button('Inloggen', 'blue', function () { go(Y.signIn, 'current-password'); });
+    login.type = 'submit';
+    form.addEventListener('submit', function (ev) { ev.preventDefault(); go(Y.signIn, 'current-password'); });
+    var make = button('Account maken', 'ghost', function () { go(Y.signUp, 'new-password'); });
+    form.appendChild(login);
+    form.appendChild(make);
+    box.appendChild(form);
+    box.appendChild(msg);
+    box.appendChild(UI.el('p', 'sub', 'Wachtwoord vergeten? Dan kan de beheerder een nieuw wachtwoord instellen. Kies een wachtwoord dat je nergens anders gebruikt.'));
+    return box;
+  }
+
   UI.renderProfile = function (root) {
     var state = DS.store.get(), s = state.settings;
     var ids = Object.keys(DS.engine.index().lessons);
@@ -38,6 +100,8 @@
       '<div class="stat xp"><span>Totaal XP</span><b>' + state.xp + '</b></div>' +
       '<div class="stat acc"><span>Lessen</span><b>' + done + '/' + ids.length + '</b></div>' +
       '<div class="stat time"><span>Reeks</span><b>' + DS.store.streakNow() + ' d</b></div>'));
+
+    if (DS.sync && DS.sync.enabled()) root.appendChild(accountCard());
 
     var plan = card('Planning');
     UI.planFields(plan, function () { state.planSnapshot = null; DS.store.save(); DS.app.refreshPlan(); });
@@ -109,7 +173,7 @@
 
     var danger = card('Opnieuw beginnen');
     danger.appendChild(button('Wis mijn voortgang', 'red', function () {
-      var m = UI.sheet('<h3>Alles wissen?</h3><p>XP, sterren en planning op dit apparaat gaan weg. Dit kun je niet terugdraaien.</p>' +
+      var m = UI.sheet('<h3>Alles wissen?</h3><p>XP, sterren en planning gaan weg' + (DS.sync && DS.sync.user() ? ', ook in je account en op je andere apparaten' : ' op dit apparaat') + '. Dit kun je niet terugdraaien.</p>' +
         '<button type="button" class="btn red" data-yes>Ja, wissen</button><button type="button" class="btn ghost" data-close>Annuleren</button>');
       m.el.querySelector('[data-yes]').addEventListener('click', function () {
         m.close();

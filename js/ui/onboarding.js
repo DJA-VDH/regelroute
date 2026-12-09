@@ -62,6 +62,16 @@
       '<footer class="player-foot"><button type="button" class="btn green">Aan de slag</button></footer>');
     document.body.appendChild(root);
     UI.planFields(root.querySelector('.fields'), function () { DS.store.save(); });
+    if (DS.sync && DS.sync.enabled() && !DS.sync.user()) {
+      /* Nieuw apparaat met bestaand account: eerst inloggen, dan komen je instellingen en voortgang vanzelf mee. */
+      var has = UI.el('button', 'btn ghost', 'Ik heb al een account');
+      has.type = 'button';
+      has.addEventListener('click', function () {
+        root.parentNode.removeChild(root);
+        DS.app.go('profile');
+      });
+      root.querySelector('.player-foot').insertBefore(has, root.querySelector('.player-foot button'));
+    }
     root.querySelector('.player-foot button').addEventListener('click', function () {
       DS.store.get().settings.onboarded = true;
       DS.store.get().planSnapshot = null;

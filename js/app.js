@@ -75,6 +75,7 @@
     });
     DS.engine.resetIndex();
     app.render();
+    if (DS.sync) DS.sync.init();
     if (!DS.store.get().settings.onboarded) UI.onboard();
 
     /* nieuwe dag terwijl de app open stond */

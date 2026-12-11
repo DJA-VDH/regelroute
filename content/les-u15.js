@@ -173,4 +173,29 @@
 <p><b>Voorbeeld:</b> $x(0)=\mat{3\\0}$, met $v_1=\mat{1\\1}$ en $v_2=\mat{1\\-2}$.</p>
 <ol><li>Bovenste rij: $C_1+C_2=3$</li><li>Onderste rij: $C_1-2C_2=0$, dus $C_1=2C_2$</li><li>$3C_2=3$, dus $C_2=1$ en $C_1=2$</li></ol>` }
   ];
+
+  T['u15.l7'] = [
+    { title: 'De opdracht in twee delen', oefen: 'u15.g.part', html: r`
+<table><tr><th>deel 1: in de tijd</th><th>deel 2: met s (regelaar)</th></tr><tr><td>zelf geschreven Euler of Heun</td><td>de control-library</td></tr><tr><td>echt model naast vereenvoudigd model</td><td>overdrachtsfunctie van proces en regelaar</td></tr><tr><td>stapgrootte onderzoeken</td><td>gesloten lus maken</td></tr><tr><td>massa, lengte, wrijving veranderen</td><td>doorschot, stijgtijd, insteltijd</td></tr><tr><td>twee verschillende ingangen</td><td>pool-nulpuntdiagram</td></tr></table>` },
+    { title: 'Regels voor deel 1', oefen: 'u15.l7.q1', ook: 'u15.l7.q2', html: r`
+<p>Je schrijft de berekening <b>zelf</b>. Alleen <b>NumPy</b> (rekenen) en <b>Matplotlib</b> (grafieken) mogen. Geen kant-en-klare oplosser zoals SciPy of python-control.</p>` },
+    { title: 'Deel 2 in volgorde', oefen: 'u15.l7.q4', ook: 'u15.l7.q7', html: r`
+<ol><li>overdrachtsfunctie van het proces</li><li>die van de regelaar</li><li>samen tot de gesloten lus</li><li>de reactie op een stap tekenen</li><li>eigenschappen aflezen en uitleggen</li></ol>
+<p>Het pool-nulpuntdiagram laat in één keer zien of het stabiel is en hoe snel en slingerend.</p>` },
+    { title: 'Doorschot', oefen: 'u15.g.overshoot', html: r`
+<p>$$\text{doorschot}=\frac{\text{hoogste}-\text{eindwaarde}}{\text{eindwaarde}}\cdot100\%$$</p>
+<p><b>Voorbeeld:</b> eindwaarde 4, hoogste 4,6: $\frac{0{,}6}{4}=15\%$.</p>` },
+    { title: 'Stijgtijd en insteltijd', oefen: 'u15.g.risetime', html: r`
+<p><b>Stijgtijd</b>: de tijd van 10% naar 90% van het eind. Gewoon de twee tijden van elkaar aftrekken.</p>
+<p>Voorbeeld: 10% op 0,2 s en 90% op 1,5 s: 1,3 s.</p>
+<p><b>Insteltijd</b>: wanneer hij binnen een bandje van 2% blijft.</p>
+<p>Voorbeeld: eindwaarde 20. Boven: $20\cdot1{,}02=20{,}4$. Onder: $20\cdot0{,}98=19{,}6$.</p>` },
+    { title: 'Hoe gedempt?', oefen: 'u15.g.damping', html: r`
+<p>Bij een onderkant $s^2+as+b$:</p>
+<ol><li>$\omega_n=\sqrt b$</li><li>$\zeta=\frac{a}{2\omega_n}$</li></ol>
+<table><tr><th>$\zeta$</th><th>naam</th></tr><tr><td>onder 1</td><td>ondergedempt (slingert)</td></tr><tr><td>precies 1</td><td>kritisch gedempt</td></tr><tr><td>boven 1</td><td>overgedempt (traag)</td></tr></table>
+<p><b>Voorbeeld:</b> $s^2+10s+16$: $\omega_n=4$, $\zeta=1{,}25$: overgedempt.</p>` },
+    { title: 'Inleveren en presenteren', oefen: 'u15.l7.q6', ook: 'u15.l7.q3 u15.l7.q5', html: r`
+<ul><li>vóór elk stuk code een <b>tekstblok</b> met uitleg en formules</li><li>je presenteert vanuit het notebook zelf, geen aparte slides</li><li><b>iedereen</b> in de groep moet de code kunnen uitleggen</li></ul>` }
+  ];
 })();

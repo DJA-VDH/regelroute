@@ -185,15 +185,36 @@
     active = 0;
     wrap.appendChild(left);
     wrap.appendChild(right);
-    el.appendChild(UI.el('div', 'sub', 'Tik links en daarna rechts'));
+    var hint = UI.el('div', 'sub', 'Tik links en daarna rechts');
+    el.appendChild(hint);
     el.appendChild(wrap);
     paint();
+
+    /* Na het nakijken: elk begrip met zijn juiste uitleg bij elkaar, en bij een fout ook wat je zelf koos. */
+    function showResult() {
+      var list = UI.el('ul', 'match-result');
+      range(n).forEach(function (i) {
+        var chosen = map[i];
+        var ok = chosen !== undefined && q.pairs[chosen][1] === q.pairs[i][1];
+        var html = '<b class="mr-term">' + (ok ? '✓ ' : '✗ ') + UI.t(q.pairs[i][0]) + '</b>';
+        if (ok) html += '<span>' + UI.t(q.pairs[i][1]) + '</span>';
+        else {
+          html += '<span class="mr-yours"><small>Jij koos</small>' + (chosen === undefined ? 'niets' : UI.t(q.pairs[chosen][1])) + '</span>' +
+            '<span class="mr-answer"><small>Het goede antwoord</small>' + UI.t(q.pairs[i][1]) + '</span>';
+        }
+        list.appendChild(UI.el('li', 'match-row ' + (ok ? 'right' : 'wrong'), html));
+      });
+      hint.textContent = 'Zo horen ze bij elkaar:';
+      el.replaceChild(list, wrap);
+    }
+
     return {
       response: function () { return range(n).map(function (i) { return map[i]; }); },
       ready: function () { return range(n).every(function (i) { return map[i] !== undefined; }); },
       reveal: function () {
+        if (locked) return;
         locked = true;
-        L.forEach(function (b, i) { b.classList.add(map[i] === i ? 'right' : 'wrong'); });
+        showResult();
       }
     };
   };

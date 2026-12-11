@@ -104,20 +104,29 @@
       return b;
     }
 
+    /* is de uitleg van een koppelvraag alleen een herhaling van alle paren? */
+    function repeatsPairs(q) {
+      if (q.type !== 'match' || !q.explain) return false;
+      function plain(s) { return String(s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').toLowerCase(); }
+      var text = plain(q.explain);
+      return q.pairs.every(function (p) { return text.indexOf(plain(p[1])) >= 0; });
+    }
+
     function feedback(ok, q, res, onNext) {
       foot.innerHTML = '';
       var box = UI.el('div', 'feedback ' + (ok ? 'good' : 'bad'));
       var title = ok ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'Niet helemaal';
       var html = '<div class="fb-head">' + UI.mascot(!ok ? 'verdrietig' : combo >= 3 ? 'vuur' : 'juicht', 68) + '<h3>' + title + '</h3></div>';
-      if (!ok && res.expectedHtml && q.type !== 'flash') html += '<div class="expected"><b>Juiste antwoord:</b> ' + res.expectedHtml + '</div>';
-      if (q.explain) html += '<div class="explain">' + UI.t(q.explain) + '</div>';
+      /* bij koppelvragen staan de juiste paren al bij de vraag zelf; niet nog eens als lap tekst */
+      if (!ok && res.expectedHtml && q.type !== 'flash' && q.type !== 'match') html += '<div class="expected"><b>Juiste antwoord:</b> ' + res.expectedHtml + '</div>';
+      if (q.explain && !repeatsPairs(q)) html += '<div class="explain">' + UI.t(q.explain) + '</div>';
       box.innerHTML = '<div class="fb-scroll">' + html + '</div>';
       box.appendChild(button('Ga door', ok ? 'green' : 'red', onNext));
       foot.appendChild(box);
       if (ok) window.setTimeout(function () {
         if (closed || !box.parentNode) return;
         UI.fx.burst(box.querySelector('.mascot'), null, combo >= 5 ? 22 : 12);
-        var hit = body.querySelector('.option.right, .answer-input.right, .drop.right');
+        var hit = body.querySelector('.option.right, .answer-input.right, .drop.right, .match-row.right');
         if (hit) UI.fx.burst(hit, '#93d334', 10);
       }, 260);
     }

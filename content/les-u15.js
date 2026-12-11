@@ -88,7 +88,8 @@
   T['u15.l4'] = [
     { title: 'Het probleem', oefen: 'u15.l4.q1', ook: 'u15.l4.q3 u15.l4.q6', html: r`
 <p>Euler werkt alleen met <b>één</b> afgeleide. Bij $y''$ splits je daarom in twee stukken:</p>
-<p>$$x_1=y\quad(\text{de positie})\qquad x_2=y'\quad(\text{de snelheid})$$</p>
+<p>$$x_1=y\quad(\text{de positie})$$</p>
+<p>$$x_2=y'\quad(\text{de snelheid})$$</p>
 <p>Dan geldt vanzelf:</p>
 <p>$$x_1'=x_2$$</p>
 <p>(De verandering van de positie is de snelheid.)</p>` },

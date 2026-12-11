@@ -100,7 +100,7 @@
         var right = '$P(t)=' + p0 + 'e^{' + n(k) + 't}$';
         return mc(R, r`Welke functie lost $\frac{dP}{dt}=${n(k)}P$ met $P(0)=${p0}$ op?`, right,
           ['$P(t)=' + n(k) + 'e^{' + p0 + 't}$', '$P(t)=' + p0 + 'e^{' + n(-k) + 't}$', '$P(t)=' + p0 + '+' + par(k) + 't$', '$P(t)=e^{' + n(k) + 't}+' + p0 + '$'],
-          r`Controle: $\frac{dP}{dt}=${n(k)}\cdot${p0}e^{${n(k)}t}=${n(k)}P$ en $P(0)=${p0}$.`);
+          r`Regel: bij $\frac{dP}{dt}=kP$ hoort $P(t)=P(0)\cdot e^{kt}$.<br>1. Het getal vóór $P$: $k=${n(k)}$.<br>2. De beginwaarde: $P(0)=${p0}$.<br>3. Invullen: $P(t)=${p0}e^{${n(k)}t}$.`);
       }),
       gen('u02.g.popvalue', 'Waarde van de groeioplossing', 2, function (R) {
         var k = R.pick([0.05, 0.1, 0.2, 0.3]), p0 = R.int(1, 20) * 5, t = R.int(2, 12);

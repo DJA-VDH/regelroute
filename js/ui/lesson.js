@@ -179,6 +179,7 @@
       });
       body.appendChild(ctl.el);
       if (ctl.broken) { foot.appendChild(button('Overslaan', 'ghost', next)); return; }
+      helpButton(item);
 
       function submit() {
         if (checked || !ctl.ready()) return;
@@ -340,9 +341,108 @@
       if (perfect) window.setTimeout(function () { if (!closed) UI.fx.confetti(80); }, 1900);
     }
 
+    /* De les vanaf nul: bladzijde voor bladzijde uitleg, met na een bladzijde één oefenvraag. Telt niet mee voor score of reeks. */
+    function teach(pages) {
+      var n = 0;
+
+      function pageHtml(pg) {
+        return '<section class="card theory teach"><h3>' + UI.t(pg.title) + '</h3><div>' + UI.t(pg.html) + '</div></section>';
+      }
+
+      function explainPage() {
+        if (closed) return;
+        var pg = pages[n];
+        fill.style.width = Math.round(100 * n / pages.length) + '%';
+        body.innerHTML = '<div class="teach-step">Uitleg ' + (n + 1) + ' van ' + pages.length + '</div>' + pageHtml(pg);
+        body.scrollTop = 0;
+        foot.innerHTML = '';
+        foot.appendChild(button(pg.oefen ? 'Nu jij' : 'Snap ik, verder', 'green', pg.oefen ? tryIt : forward));
+        if (n > 0) foot.appendChild(button('Vorige uitleg', 'ghost', function () { n--; explainPage(); }));
+      }
+
+      function tryIt() {
+        var item = DS.engine.fromKey(pages[n].oefen, 1);
+        if (!item || item.q.type === 'steps') { forward(); return; }
+        var q = item.q, checked = false, main = null;
+        body.innerHTML = '<div class="teach-step">Nu jij. Fout mag, dit telt niet mee.</div>';
+        body.scrollTop = 0;
+        foot.innerHTML = '';
+        var ctl = UI.question(q, function (immediate) {
+          if (main) main.disabled = !ctl.ready();
+          if (immediate === true) submit();
+        });
+        body.appendChild(ctl.el);
+        if (ctl.broken) { forward(); return; }
+
+        function submit() {
+          if (checked || !ctl.ready()) return;
+          checked = true;
+          var res = check(q, ctl.response());
+          ctl.reveal(res);
+          UI.sound(res.correct ? 'goed' : 'fout');
+          feedback(res.correct, q, res, forward);
+        }
+
+        if (!ctl.selfCheck) {
+          main = button('Controleer', 'green', submit);
+          main.disabled = true;
+          foot.appendChild(main);
+          if (ctl.input) ctl.input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ctl.input.blur(); submit(); } });
+        }
+        foot.appendChild(button('Uitleg nog eens', 'ghost', explainPage));
+      }
+
+      function forward() {
+        n++;
+        if (n < pages.length) { explainPage(); return; }
+        fill.style.width = '100%';
+        body.innerHTML = '<div class="done-screen">' + UI.mascot('juicht', 130) + '<h2>Je hebt de uitleg gehad!</h2>' +
+          '<p>Nu een paar opgaven om het vast te zetten. Weet je er een niet, tik dan op <b>Hoe pak ik dit aan?</b></p></div>';
+        body.scrollTop = 0;
+        foot.innerHTML = '';
+        foot.appendChild(button('Ga oefenen', 'green', function () { fill.style.width = '0%'; next(); }));
+        foot.appendChild(button('Later oefenen', 'ghost', close));
+      }
+
+      explainPage();
+    }
+
+    /* stappenplan bij een opgave; zonder eigen stappenplan tonen we de uitleg van de les */
+    function helpFor(item) {
+      var ix = DS.engine.index();
+      var found = ix.gens[item.key] || ix.statics[item.key];
+      if (!found) return '';
+      var own = DS.guides && DS.guides[item.key];
+      if (own) return own;
+      var lessonPages = DS.teach && DS.teach[found.lesson.id];
+      if (lessonPages) {
+        return lessonPages.map(function (pg) {
+          return '<section class="card theory teach"><h3>' + UI.t(pg.title) + '</h3><div>' + UI.t(pg.html) + '</div></section>';
+        }).join('');
+      }
+      return theoryHtml(found.lesson.theory);
+    }
+
+    function helpButton(item) {
+      var html = silent ? '' : helpFor(item);
+      if (!html) return;
+      body.appendChild(button('Hoe pak ik dit aan?', 'ghost help-btn', function () {
+        var own = DS.guides && DS.guides[item.key];
+        UI.sheet((own ? UI.t(own) : html) + '<button type="button" class="btn blue" data-close>Terug naar de vraag</button>', { cls: 'tall' });
+      }));
+    }
+
     function intro() {
       var l = session.lesson;
       var prog = l ? DS.store.get().lessons[l.id] : null;
+      var pages = session.kind === 'lesson' && l && DS.teach && DS.teach[l.id];
+      if (pages) {
+        body.innerHTML = '<div class="says">' + UI.mascot('blij', 92) + '<p>Nieuw voor je? Dan leg ik het eerst stap voor stap uit.</p></div>' +
+          '<h2 class="lesson-title">' + UI.t(l.title) + '</h2>';
+        foot.appendChild(button('Leg het me uit', 'green', function () { teach(pages); }));
+        foot.appendChild(button('Ik ken het al, meteen oefenen', 'ghost', function () { foot.innerHTML = ''; next(); }));
+        return;
+      }
       if (exam) {
         body.innerHTML = '<div class="done-screen">' + UI.mascot('denkt', 120) + '<h2>' + UI.t(session.title) + '</h2><p>' +
           total + ' opgaven, ' + session.timed + ' minuten. Je ziet de uitwerkingen pas aan het eind. Houd kladpapier en je rekenmachine bij de hand.</p></div>' +

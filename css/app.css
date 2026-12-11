@@ -257,6 +257,13 @@ svg { max-width: 100%; }
 .match-item.selected { box-shadow: 0 0 0 3px var(--blue); }
 .match-item.right { border-color: var(--green) !important; background: var(--green-soft) !important; }
 .match-item.wrong { border-color: var(--red) !important; background: var(--red-soft) !important; }
+.help-btn { margin-top: 18px; }
+.teach-step { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; opacity: .65; margin-bottom: 10px; }
+.card.teach { font-size: 16px; line-height: 1.55; }
+.card.teach table { width: 100%; border-collapse: collapse; }
+.card.teach td, .card.teach th { padding: 6px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(128, 128, 128, .3); }
+.card.teach li { margin-bottom: 4px; }
+.guide-formula { margin: 8px 0; }
 .match-result { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .match-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 2px solid var(--green); border-radius: 14px; background: var(--green-soft); font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
 .match-row.wrong { border-color: var(--red); background: var(--red-soft); }

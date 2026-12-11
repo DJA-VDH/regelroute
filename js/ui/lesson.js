@@ -217,6 +217,7 @@
       body.scrollTop = 0;
       if (item.retries > 0) body.appendChild(UI.el('div', 'retry-tag', '↻ Nog een keer, met nieuwe getallen'));
       body.appendChild(UI.el('div', 'steps-intro', (q.figure ? '<div class="figure">' + UI.t(q.figure) + '</div>' : '') + UI.t(q.intro)));
+      helpButton(item);
       var holder = UI.el('div', 'steps-parts');
       body.appendChild(holder);
 
@@ -416,7 +417,11 @@
       if (own) return own;
       var lessonPages = DS.teach && DS.teach[found.lesson.id];
       if (lessonPages) {
-        return lessonPages.map(function (pg) {
+        /* alleen de bladzijden die over deze opgave gaan; anders de hele les */
+        var about = lessonPages.filter(function (pg) {
+          return pg.oefen === item.key || (' ' + (pg.ook || '') + ' ').indexOf(' ' + item.key + ' ') >= 0;
+        });
+        return (about.length ? about : lessonPages).map(function (pg) {
           return '<section class="card theory teach"><h3>' + UI.t(pg.title) + '</h3><div>' + UI.t(pg.html) + '</div></section>';
         }).join('');
       }

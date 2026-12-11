@@ -114,4 +114,63 @@
 <ol><li>Versnelling: $-0{,}25-12{,}26\cdot0{,}717=-9{,}05$</li><li>Nieuwe snelheid: $0{,}5+0{,}1\cdot(-9{,}05)=-0{,}405$</li><li>Nieuwe hoek (met de oude snelheid): $0{,}8+0{,}1\cdot0{,}5=0{,}85$</li></ol>
 <p>Staat er in de opgave gewoon $\theta$ in plaats van $\sin\theta$ (het gelineariseerde model), dan vul je de hoek zelf in, zonder sinus.</p>` }
   ];
+
+  /* ============ u15.l5 hogere orde ============ */
+  T['u15.l5'] = [
+    { title: 'Meer afgeleiden, meer letters', oefen: 'u15.l5.q4', ook: 'u15.l5.q1', html: r`
+<p>Bij $y'''$ doe je hetzelfde als bij $y''$, alleen met een letter extra:</p>
+<p>$$x_1=y\qquad x_2=y'\qquad x_3=y''$$</p>
+<p>Elke letter is de verandering van de vorige:</p>
+<p>$$x_1'=x_2\qquad x_2'=x_3$$</p>` },
+    { title: 'De laatste regel', oefen: 'u15.g.thirdrhs', ook: 'u15.l5.q3', html: r`
+<p>Voor $x_3'$ maak je $y'''$ vrij en vervang je de letters.</p>
+<p><b>Voorbeeld:</b> $y'''+2y''+6y'+4y=0$</p>
+<ol><li>Alles naar rechts: $y'''=-2y''-6y'-4y$</li><li>Vervangen: $x_3'=-4x_1-6x_2-2x_3$</li></ol>
+<p>Let op de volgorde: $y$ is $x_1$ en $y''$ is $x_3$.</p>` },
+    { title: 'Hoeveel beginwaarden?', oefen: 'u15.g.nstates', ook: 'u15.l5.q2', html: r`
+<p>Net zoveel als de orde. Een DV van orde 3 heeft er 3 nodig: $y$, $y'$ en $y''$ aan het begin.</p>
+<p>Met de hand oplossen lukt bij hoge orde meestal niet, want vanaf de vijfde graad bestaat er geen formule meer voor de wortels. Daarom simuleer je.</p>` },
+    { title: 'Eén Euler-stap met drie', oefen: 'u15.g.third', ook: 'u15.l5.q5', html: r`
+<p>Alle drie tegelijk, met de <b>oude</b> waarden.</p>
+<p><b>Voorbeeld:</b> $y'''+2y''+y'+3y=0$, met $y=2$, $y'=1$, $y''=-1$ en $h=0{,}1$.</p>
+<ol><li>$x_3'=-3\cdot2-1-2\cdot(-1)=-5$</li><li>$x_1=2+0{,}1\cdot1=2{,}1$</li><li>$x_2=1+0{,}1\cdot(-1)=0{,}9$</li><li>$x_3=-1+0{,}1\cdot(-5)=-1{,}5$</li></ol>` }
+  ];
+
+  /* ============ u15.l6 eigenwaarden ============ */
+  T['u15.l6'] = [
+    { title: 'Wat is een eigenvector?', oefen: 'u15.l6.q4', html: r`
+<p>Een matrix is een blokje getallen dat van een pijl (vector) een andere pijl maakt. Meestal draait de pijl daarbij.</p>
+<p>Bij een paar bijzondere pijlen draait hij niet, hij wordt alleen langer of korter. Dat is een <b>eigenvector</b> $v$. Het getal waarmee hij langer wordt is de <b>eigenwaarde</b> $\lambda$:</p>
+<p>$$Av=\lambda v$$</p>
+<p><b>Voorbeeld:</b> $A=\mat{4&1\\2&3}$ en $v=\mat{1\\-2}$</p>
+<ol><li>Bovenste rij: $4\cdot1+1\cdot(-2)=2$</li><li>Onderste rij: $2\cdot1+3\cdot(-2)=-4$</li><li>Uitkomst $\mat{2\\-4}$ is precies 2 keer $v$. Dus $\lambda=2$.</li></ol>` },
+    { title: 'De vergelijking voor lambda', oefen: 'u15.g.charpoly', ook: 'u15.l6.q1', html: r`
+<p>Voor een matrix $\mat{a&b\\c&d}$ gebruik je:</p>
+<p>$$\lambda^2-(a+d)\,\lambda+(ad-bc)=0$$</p>
+<p>(Officieel heet dit $\text{det}(A-\lambda I)=0$.)</p>
+<p><b>Voorbeeld:</b> $\mat{4&1\\2&3}$</p>
+<ol><li>$a+d=4+3=7$</li><li>$ad-bc=4\cdot3-1\cdot2=10$</li><li>$\lambda^2-7\lambda+10=0$</li></ol>` },
+    { title: 'De eigenwaarden uitrekenen', oefen: 'u15.g.eigval', ook: 'u15.l6.q2 u15.l6.q3', html: r`
+<p>Dat is een gewone kwadratische vergelijking, dus de abc-formule.</p>
+<p><b>Voorbeeld:</b> $\lambda^2-7\lambda+10=0$</p>
+<ol><li>Onder de wortel: $49-40=9$</li><li>$\lambda=\frac{7\pm3}{2}$</li><li>Dus $\lambda=5$ en $\lambda=2$</li></ol>
+<p>Komt er een negatief getal onder de wortel, dan zijn ze complex (met $j$). Bij een symmetrische matrix gebeurt dat nooit.</p>` },
+    { title: 'De bijbehorende vector', oefen: 'u15.g.eigvec', html: r`
+<p>Trek $\lambda$ af van de twee getallen op de schuine lijn, en gebruik de bovenste rij.</p>
+<p><b>Voorbeeld:</b> $\mat{4&1\\2&3}$ met $\lambda=5$</p>
+<ol><li>Bovenste rij: $(4-5)\,v_1+1\cdot v_2=0$</li><li>Dus $-v_1+v_2=0$, oftewel $v_2=v_1$</li><li>Kies $v_1=1$: $v=\mat{1\\1}$</li></ol>
+<p>Elk veelvoud mag ook, zoals $\mat{3\\3}$.</p>` },
+    { title: 'Waarvoor je ze gebruikt', oefen: 'u15.l6.q5', html: r`
+<p>Heb je twee gekoppelde vergelijkingen $x'=Ax$, dan is de oplossing:</p>
+<p>$$x(t)=C_1e^{\lambda_1 t}v_1+C_2e^{\lambda_2 t}v_2$$</p>
+<p>De eigenwaarden zijn dus hetzelfde als de wortels uit hoofdstuk 4.</p>` },
+    { title: 'Stabiel of niet?', oefen: 'u15.g.eigstab', ook: 'u15.l6.q6', html: r`
+<table><tr><th>eigenwaarden</th><th>wat gebeurt er</th></tr><tr><td>allebei negatief</td><td>naar 0, zonder trillen</td></tr><tr><td>complex, gewoon deel negatief</td><td>naar 0, met trillen</td></tr><tr><td>alleen $j$-deel</td><td>blijft even hard trillen</td></tr><tr><td>minstens één positief</td><td>groeit, zonder trillen</td></tr><tr><td>complex, gewoon deel positief</td><td>groeit, met trillen</td></tr></table>
+<p><b>Handig:</b> staat er een 0 linksonder of rechtsboven in de matrix, dan zijn de eigenwaarden gewoon de twee getallen op de schuine lijn.</p>` },
+    { title: 'De beginwaarden invullen', ook: 'u15.g.eigivp', html: r`
+<p>Krijg je de eigenvectoren al, dan vind je elke $\lambda$ door $Av$ uit te rekenen en te kijken hoeveel keer $v$ eruit komt.</p>
+<p>Voor $C_1$ en $C_2$ kijk je naar $t=0$. Dan zijn de e-machten 1, dus $x(0)=C_1v_1+C_2v_2$.</p>
+<p><b>Voorbeeld:</b> $x(0)=\mat{3\\0}$, met $v_1=\mat{1\\1}$ en $v_2=\mat{1\\-2}$.</p>
+<ol><li>Bovenste rij: $C_1+C_2=3$</li><li>Onderste rij: $C_1-2C_2=0$, dus $C_1=2C_2$</li><li>$3C_2=3$, dus $C_2=1$ en $C_1=2$</li></ol>` }
+  ];
 })();

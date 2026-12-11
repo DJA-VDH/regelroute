@@ -121,4 +121,55 @@
 <p><b>Voorbeeld:</b> $V=12$, $R=2$, $K=0{,}1$, $B=0{,}001$, $T_L=0{,}02$.</p>
 <ol><li>Boven: $0{,}1\cdot12-2\cdot0{,}02=1{,}2-0{,}04=1{,}16$</li><li>Onder: $2\cdot0{,}001+0{,}1^2=0{,}002+0{,}01=0{,}012$</li><li>$\omega=\frac{1{,}16}{0{,}012}=96{,}7$ rad/s</li></ol>` }
   ];
+
+  /* ============ u08.l4 overdracht (verdieping) ============ */
+  T['u08.l4'] = [
+    { title: 'Extra: de letter s', oefen: 'u08.l4.q1', html: r`
+<p>Deze les is verdieping. Laplace staat niet in de leerdoelen van je modelleertentamen.</p>
+<p>De truc: schrijf overal waar je een afgeleide neemt een <b>s</b>. Dan wordt een differentiaalvergelijking gewoon rekenen met letters.</p>
+<p>De twee motorvergelijkingen worden:</p>
+<p>$$(Ls+R)\,I=V-K_e\Omega$$</p>
+<p>$$(Js+B)\,\Omega=K_t I$$</p>
+<p>Haal je de stroom $I$ ertussenuit, dan krijg je snelheid gedeeld door spanning, de <b>overdracht</b>:</p>
+<p>$$\frac{\Omega}{V}=\frac{K_t}{(Js+B)(Ls+R)+K_tK_e}$$</p>` },
+    { title: 'De motor remt zichzelf af', oefen: 'u08.l4.q5', ook: 'u08.l4.q6', html: r`
+<p>Een draaiende motor wekt zelf een spanning op die <b>tegen</b> de voeding in werkt: de tegen-EMK, $K_e\omega$.</p>
+<ul><li>Gaat hij harder draaien, dan blijft er minder spanning over</li><li>Dus minder stroom, dus minder duwkracht</li></ul>
+<p>Daardoor houdt hij vanzelf een ongeveer vaste snelheid. In een blokschema is dit een terugkoppeling met een minteken.</p>` },
+    { title: 'Simpeler: de spoel weglaten', oefen: 'u08.g.km', ook: 'u08.l4.q2', html: r`
+<p>De spoel reageert zo snel dat je $L=0$ mag nemen. Dan blijft een gewoon eerste-orde systeem over:</p>
+<p>$$\frac{\Omega}{V}=\frac{K_m}{1+\tau_m s}$$</p>
+<p>$K_m$ zegt hoeveel rad/s je krijgt per volt:</p>
+<p>$$K_m=\frac{K_t}{RB+K_tK_e}$$</p>
+<p><b>Voorbeeld:</b> $R=2$, $K_t=K_e=0{,}1$, $B=0{,}001$.</p>
+<ol><li>Onder: $2\cdot0{,}001+0{,}1\cdot0{,}1=0{,}012$</li><li>$K_m=0{,}1/0{,}012=8{,}33$</li></ol>` },
+    { title: 'Hoe snel komt hij op gang?', oefen: 'u08.g.taum', html: r`
+<p>De tijdconstante heeft dezelfde onderkant:</p>
+<p>$$\tau_m=\frac{RJ}{RB+K_tK_e}$$</p>
+<p><b>Voorbeeld:</b> $R=2$, $J=0{,}003$, onderkant $0{,}012$.</p>
+<ol><li>Boven: $2\cdot0{,}003=0{,}006$</li><li>$\tau_m=0{,}006/0{,}012=0{,}5$ s</li></ol>` },
+    { title: 'De snelheid na een tijdje', oefen: 'u08.g.speedstep', ook: 'u08.g.motorsteps', html: r`
+<p>Zet je er een spanning $V$ op, dan komt de motor zo op gang:</p>
+<p>$$\omega(t)=K_mV\left(1-e^{-t/\tau_m}\right)$$</p>
+<p><b>Voorbeeld:</b> $K_m=8$, $\tau_m=0{,}5$ s, 6 V. Snelheid na 1 s?</p>
+<ol><li>Eindsnelheid: $8\cdot6=48$ rad/s</li><li>$t/\tau_m=1/0{,}5=2$</li><li>$1-e^{-2}=0{,}865$</li><li>$48\cdot0{,}865=41{,}5$ rad/s</li></ol>` },
+    { title: 'Van snelheid naar hoek', oefen: 'u08.l4.q3', html: r`
+<p>De hoek is alle snelheid bij elkaar opgeteld, dus geïntegreerd. In s-taal is integreren <b>delen door s</b>:</p>
+<p>$$\frac{Θ}{V}=\frac{K_m}{s\,(1+\tau_m s)}$$</p>` },
+    { title: 'Meten: R en L', oefen: 'u08.g.paramR', html: r`
+<p>Houd de as vast, zodat de motor niet draait.</p>
+<ul><li><b>R:</b> zet er spanning op en meet de stroom: $R=\frac{V}{I}$</li><li><b>L:</b> meet hoe snel de stroom op gang komt (tijdconstante $\tau_e$): $L=\tau_e R$</li></ul>
+<p><b>Voorbeeld:</b> $R=4$ Ω en $\tau_e=0{,}5$ ms. Dan $L=0{,}5\cdot4=2$ mH.</p>` },
+    { title: 'Meten: de motorconstante', oefen: 'u08.g.paramKe', html: r`
+<p>Laat de motor met vaste snelheid draaien. Wat er van de spanning overblijft na de weerstand, is de tegen-EMK:</p>
+<p>$$K_e=\frac{V-Ri}{\omega}$$</p>
+<p><b>Voorbeeld:</b> $V=12$, $R=2$, $i=0{,}5$, $\omega=110$.</p>
+<ol><li>Boven: $12-2\cdot0{,}5=11$</li><li>$K_e=11/110=0{,}1$</li></ol>` },
+    { title: 'Meten: wrijving en traagheid', oefen: 'u08.g.paramBJ', ook: 'u08.l4.q4', html: r`
+<p>Draait hij constant en zonder last, dan gaat al het motorkoppel op aan wrijving:</p>
+<p>$$B=\frac{K_t\,i}{\omega}$$</p>
+<p><b>Voorbeeld:</b> $K_t=0{,}05$, $i=0{,}2$ A, $\omega=200$ rad/s. Dan $B=0{,}01/200=0{,}00005$.</p>
+<p>De traagheid $J$ haal je daarna uit de gemeten tijdconstante:</p>
+<p>$$J=\frac{\tau_m(RB+K_tK_e)}{R}$$</p>` }
+  ];
 })();

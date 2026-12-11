@@ -142,4 +142,31 @@
 <p>Zo ziet een hele tentamenopgave eruit: $y''+7y'+10y=20$ met $y(0)=3$ en $y'(0)=0$.</p>
 <ol><li><b>Karakteristieke vergelijking:</b> $m^2+7m+10=0$, wortels $-2$ en $-5$</li><li><b>y_h:</b> $Ae^{-2x}+Be^{-5x}$</li><li><b>y_p:</b> rechts een getal, dus $10C=20$ en $C=2$</li><li><b>Optellen:</b> $y=2+Ae^{-2x}+Be^{-5x}$</li><li><b>Beginwaarden:</b> $2+A+B=3$ en $-2A-5B=0$</li><li><b>Oplossen:</b> $A=1{,}67$ en $B=-0{,}67$</li></ol>` }
   ];
+
+  /* ============ u04.l5 ingangen en hogere orde ============ */
+  T['u04.l5'] = [
+    { title: 'Zelfde systeem, andere duw', oefen: 'u04.g.whichforce', ook: 'u04.l5.q3', html: r`
+<p>Neem een blok aan een veer met demping. Hoe het beweegt hangt af van <b>hoe je ertegen duwt</b>. Zo herken je de grafiek:</p>
+<table><tr><th>ingang</th><th>wat de grafiek doet</th></tr><tr><td><b>impuls</b> (een tik)</td><td>schiet meteen steil weg, schommelt en komt terug op <b>0</b></td></tr><tr><td><b>stap</b> (aanzetten)</td><td>begint rustig, schiet iets voorbij <b>1</b> en blijft daar</td></tr><tr><td><b>sinus</b></td><td>blijft heen en weer gaan</td></tr></table>
+<p>Geef je de tik 2 seconden later, dan krijg je precies dezelfde grafiek, alleen 2 seconden later.</p>` },
+    { title: 'Hoe groot wordt de trilling?', oefen: 'u04.l5.q5', html: r`
+<p>Duw je met een sinus, dan gok je weer een cosinus en een sinus.</p>
+<p><b>Voorbeeld:</b> $\ddot{x}+\dot{x}+x=\sin t$</p>
+<ol><li>Gok: $x=C\cos t+D\sin t$</li><li>$\dot{x}=-C\sin t+D\cos t$ en $\ddot{x}=-C\cos t-D\sin t$</li><li>Alles optellen. De cosinussen: $-C+D+C=D$. Dat moet 0 zijn.</li><li>De sinussen: $-D-C+D=-C$. Dat moet 1 zijn.</li></ol>
+<p>Dus $x=-\cos t$. De uitslag (amplitude) is <b>1</b>.</p>` },
+    { title: 'Drie afgeleiden of meer', oefen: 'u04.g.cubicsol', ook: 'u04.l5.q2 u04.l5.q4', html: r`
+<p>Bij $y'''$ werkt het precies hetzelfde, alleen krijg je $m^3$ en dus <b>drie</b> wortels. Elke wortel krijgt zijn eigen e-macht.</p>
+<p><b>Voorbeeld:</b> wortels $-1$, $-4$ en $2$:</p>
+<p>$$y=Ae^{-x}+Be^{-4x}+Ce^{2x}$$</p>
+<p>Regel: orde $n$ geeft $n$ onbekende letters.</p>
+<p>Wortels van zo'n derdegraads vergelijking uitrekenen is veel werk (er bestaat wel een formule), dus meestal krijg je ze gegeven of rekent de computer ze uit.</p>` },
+    { title: 'Welke wortel duurt het langst?', oefen: 'u04.g.dominant', ook: 'u04.l5.q1', html: r`
+<p>$e^{-12t}$ is bijna meteen verdwenen. $e^{-t}$ blijft veel langer zichtbaar.</p>
+<p>Regel: <b>de wortel het dichtst bij nul dooft het langzaamst uit.</b> Die bepaalt wat je op den duur ziet.</p>
+<p><b>Voorbeeld:</b> wortels $-12$, $-3$ en $-0{,}5$. De langzaamste is $-0{,}5$.</p>` },
+    { title: 'Stabiel bij meer wortels', oefen: 'u04.g.cubicstable', html: r`
+<p>Zelfde regel als eerder: stabiel als <b>alle</b> wortels een negatief gewoon deel hebben.</p>
+<p>Eén positieve is genoeg om het te laten weglopen.</p>
+<p><b>Voorbeeld:</b> $-3$, $-2$ en $1$ is niet stabiel door die $1$.</p>` }
+  ];
 })();

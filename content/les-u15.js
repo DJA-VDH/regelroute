@@ -53,7 +53,7 @@
 <p>$\frac{dy}{dt}=-y+t$, begin $y=1$ op $t=0$, $h=0{,}2$.</p>
 <ol><li>$k_1=-1+0=-1$</li><li>$y^*=1+0{,}2\cdot(-1)=0{,}8$</li><li>$k_2$ met $t=0{,}2$ en $y=0{,}8$: $-0{,}8+0{,}2=-0{,}6$</li><li>$y_1=1+0{,}1\cdot(-1-0{,}6)=0{,}84$</li></ol>` },
     { title: 'Verschil met Euler', oefen: 'u15.g.heunvs', ook: 'u15.l2.q5', html: r`
-<p>Reken allebei uit en trek ze van elkaar af. Euler is gewoon de proefstap $y^*$, Heun het eindantwoord.</p>
+<p>Reken allebei uit en doe <b>Heun min Euler</b>. Euler is gewoon de proefstap $y^*$, Heun het eindantwoord.</p>
 <p>In het vorige voorbeeld: Euler $0{,}8$, Heun $0{,}84$, verschil $0{,}04$.</p>
 <p>Is de helling overal hetzelfde (een getal), dan geven ze precies hetzelfde.</p>` },
     { title: 'Sneltruc bij dy/dt = -ay', oefen: 'u15.g.heunfactor', html: r`
@@ -68,7 +68,8 @@
     { title: 'Kleine stappen zijn nauwkeuriger', oefen: 'u15.g.errscale', ook: 'u15.l3.q1 u15.l3.q2 u15.l3.q6', html: r`
 <p>Kleinere $h$: dichter bij de waarheid, maar meer stappen, dus langer rekenen.</p>
 <table><tr><th>methode</th><th>maak h 2 keer zo klein</th></tr><tr><td>Euler</td><td>fout 2 keer zo klein</td></tr><tr><td>Heun</td><td>fout <b>4</b> keer zo klein</td></tr></table>
-<p><b>Voorbeeld:</b> Heun heeft fout 0,8. Halveer $h$: de fout wordt $0{,}8/4=0{,}2$.</p>` },
+<p>Maak je $h$ <b>n keer</b> zo klein, dan deel je de fout bij Euler door $n$ en bij Heun door $n^2$.</p>
+<p><b>Voorbeeld:</b> Heun heeft fout 0,8. Maak $h$ 4 keer zo klein: de fout wordt $0{,}8/16=0{,}05$.</p>` },
     { title: 'Te grote stappen: het ontploft', oefen: 'u15.g.hbehav', ook: 'u15.g.hplot u15.l3.q3', html: r`
 <p>Bij $\frac{dy}{dt}=-ay$ vermenigvuldigt Euler elke stap met $(1-ah)$.</p>
 <table><tr><th>a·h</th><th>wat je ziet</th></tr><tr><td>kleiner dan 1</td><td>netjes naar 0</td></tr><tr><td>tussen 1 en 2</td><td>springt om en om plus en min, wordt wel kleiner</td></tr><tr><td>precies 2</td><td>blijft heen en weer springen</td></tr><tr><td>groter dan 2</td><td>wordt steeds groter: <b>instabiel</b></td></tr></table>
@@ -110,6 +111,7 @@
     { title: 'De slinger simuleren', oefen: 'u15.g.pendstep', html: r`
 <p>De echte slinger met $\sin\theta$ kun je niet met de hand oplossen, maar simuleren gaat precies hetzelfde. Zet je rekenmachine op <b>radialen</b>.</p>
 <p><b>Voorbeeld:</b> $\ddot{\theta}=-0{,}5\dot{\theta}-12{,}26\sin\theta$. Begin $\theta=0{,}8$, snelheid $0{,}5$, $h=0{,}1$.</p>
-<ol><li>Versnelling: $-0{,}25-12{,}26\cdot0{,}717=-9{,}05$</li><li>Nieuwe snelheid: $0{,}5+0{,}1\cdot(-9{,}05)=-0{,}405$</li><li>Nieuwe hoek (met de oude snelheid): $0{,}8+0{,}1\cdot0{,}5=0{,}85$</li></ol>` }
+<ol><li>Versnelling: $-0{,}25-12{,}26\cdot0{,}717=-9{,}05$</li><li>Nieuwe snelheid: $0{,}5+0{,}1\cdot(-9{,}05)=-0{,}405$</li><li>Nieuwe hoek (met de oude snelheid): $0{,}8+0{,}1\cdot0{,}5=0{,}85$</li></ol>
+<p>Staat er in de opgave gewoon $\theta$ in plaats van $\sin\theta$ (het gelineariseerde model), dan vul je de hoek zelf in, zonder sinus.</p>` }
   ];
 })();

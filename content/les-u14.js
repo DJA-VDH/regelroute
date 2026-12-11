@@ -48,7 +48,8 @@
     { title: 'Twee variabelen: partiële afgeleide', oefen: 'u14.g.partial', ook: 'u14.l2.q5', html: r`
 <p>Soms hangt iets van twee dingen af, $x$ en $y$. De afgeleide naar $y$ (geschreven $\frac{∂f}{∂y}$) is: <b>doe alsof x een gewoon getal is.</b></p>
 <p><b>Voorbeeld:</b> $f=x^2+6xy^2-3y^3$. Wat is $\frac{∂f}{∂y}$ in $x=3$, $y=1$?</p>
-<ol><li>$x^2$ heeft geen $y$, dus wordt 0</li><li>$6xy^2$ wordt $12xy$</li><li>$-3y^3$ wordt $-9y^2$</li><li>Invullen: $12\cdot3\cdot1-9=27$</li></ol>` },
+<ol><li>$x^2$ heeft geen $y$, dus wordt 0</li><li>$6xy^2$ wordt $12xy$</li><li>$-3y^3$ wordt $-9y^2$</li><li>Invullen: $12\cdot3\cdot1-9=27$</li></ol>
+<p>Wordt de afgeleide naar $x$ gevraagd, dan andersom: <b>y is dan het gewone getal.</b> Hier: $\frac{∂f}{∂x}=2x+6y^2$.</p>` },
     { title: 'Raaklijn met twee variabelen', oefen: 'u14.g.plane', html: r`
 <p>Zelfde idee, nu met twee hellingen:</p>
 <p>$$f\approx f(a,b)+\frac{∂f}{∂x}(x-a)+\frac{∂f}{∂y}(y-b)$$</p>

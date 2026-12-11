@@ -134,6 +134,9 @@ p { margin: 0 0 10px; }
 .unit { margin-bottom: 10px; }
 .path-switch { display: flex; flex-wrap: nowrap; gap: 8px; margin-bottom: 12px; }
 .path-switch .chip { flex: 1; }
+a.link-btn { display: flex; justify-content: center; align-items: center; gap: 8px; text-decoration: none; margin-bottom: 14px; }
+.formula-page .ref-body table { width: 100%; }
+#top[hidden], #tabs[hidden] { display: none; }
 .topics-fab {
   position: fixed; z-index: 19; right: max(14px, calc(50% - 226px)); bottom: calc(78px + env(safe-area-inset-bottom));
   display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px;

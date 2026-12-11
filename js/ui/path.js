@@ -209,6 +209,12 @@
     if (go) go.addEventListener('click', function () { UI.play(DS.engine.buildSession(todo[0].id)); });
     root.appendChild(card);
 
+    var sheets = UI.el('a', 'btn ghost link-btn', UI.icon('book', 20) + ' Formulebladen openen');
+    sheets.href = 'index.html?formules';
+    sheets.target = '_blank';
+    sheets.rel = 'noopener';
+    root.appendChild(sheets);
+
     var cur = { found: false };
     parts.forEach(function (p, n) {
       var section = UI.el('section', 'unit');

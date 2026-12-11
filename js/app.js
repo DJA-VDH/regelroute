@@ -61,6 +61,15 @@
   };
 
   function start() {
+    /* alleen de formulebladen tonen; niets opslaan of synchroniseren, de app staat al in een ander tabblad */
+    if (/[?&]formules\b/.test(window.location.search)) {
+      document.getElementById('top').hidden = true;
+      document.getElementById('tabs').hidden = true;
+      var page = document.getElementById('view');
+      page.className = 'view-sheets formula-page';
+      UI.renderFormulaPage(page);
+      return;
+    }
     if (/[?&]reset=1/.test(window.location.search)) {
       DS.store.reset();
       window.history.replaceState(null, '', window.location.pathname);

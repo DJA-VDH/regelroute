@@ -420,6 +420,54 @@
     ]
   };
 
+  /* eigen overzicht bij het tentamen modelleren; geen officieel formuleblad */
+  DS.registerSheet({ id: 'modelleren', title: 'Formules modelleren', html: r`
+<p><b>Oefenoverzicht van RegelRoute, niet het officiële formuleblad.</b></p>
+<h3>Modellen opstellen</h3>
+<table><tr><td>Newton, verschuiven</td><td>$\Sigma F=m\ddot{x}$</td></tr>
+<tr><td>Newton, draaien</td><td>$\Sigma T=J\ddot{\theta}$</td></tr>
+<tr><td>veer en demper</td><td>$F=kx$ en $F=b\dot{x}$</td></tr>
+<tr><td>weerstand</td><td>$u=Ri$</td></tr>
+<tr><td>spoel</td><td>$u=L\frac{di}{dt}$</td></tr>
+<tr><td>condensator</td><td>$i=C\frac{du}{dt}$</td></tr>
+<tr><td>massa-veer-demper</td><td>$m\ddot{x}+b\dot{x}+kx=F$</td></tr></table>
+<h3>DC-motor</h3>
+<p>Elektrisch: $V=L\frac{di}{dt}+Ri+K_e\omega$</p>
+<p>Mechanisch: $K_ti=J\dot{\omega}+B\omega+T_L$</p>
+<h3>Eerste orde</h3>
+<p>Variabelen scheiden: $\frac{dy}{dt}=f(t)g(y)$, dus $\int\frac{dy}{g(y)}=\int f(t)\,dt$</p>
+<p>Integrerende factor voor $\dot{y}+p(t)y=q(t)$:</p>
+<p>$$\mu=e^{\int p\,dt}\qquad y=\frac{1}{\mu}\left(\int\mu q\,dt+C\right)$$</p>
+<p>Standaardvorm: $\tau\dot{y}+y=Ku$. Stap van grootte $A$ met $y(0)=0$:</p>
+<p>$$y(t)=KA(1-e^{-t/\tau})$$</p>
+<p>Na $t=\tau$ is 63% van de eindwaarde $KA$ bereikt.</p>
+<h3>Tweede orde, homogeen</h3>
+<p>$a\ddot{y}+b\dot{y}+cy=0$ geeft de karakteristieke vergelijking $a\lambda^2+b\lambda+c=0$.</p>
+<table><tr><th>wortels</th><th>oplossing</th></tr>
+<tr><td>twee reële (overgedempt)</td><td>$y=C_1e^{\lambda_1t}+C_2e^{\lambda_2t}$</td></tr>
+<tr><td>dubbele (kritisch)</td><td>$y=(C_1+C_2t)e^{\lambda t}$</td></tr>
+<tr><td>$\alpha\pm j\beta$ (ondergedempt)</td><td>$y=e^{\alpha t}(C_1\cos\beta t+C_2\sin\beta t)$</td></tr></table>
+<p>Massa-veer-demper: $\omega_n=\sqrt{\frac{k}{m}}$ en $\zeta=\frac{b}{2\sqrt{mk}}$</p>
+<h3>Tweede orde, inhomogeen</h3>
+<p>$y=y_h+y_p$. Vul daarna pas de beginvoorwaarden in.</p>
+<table><tr><th>rechterkant</th><th>probeer voor $y_p$</th></tr>
+<tr><td>constante</td><td>$A$</td></tr>
+<tr><td>$t$</td><td>$At+B$</td></tr>
+<tr><td>$t^2$</td><td>$At^2+Bt+C$</td></tr>
+<tr><td>$e^{rt}$</td><td>$Ae^{rt}$</td></tr>
+<tr><td>$\sin\omega t$ of $\cos\omega t$</td><td>$A\cos\omega t+B\sin\omega t$</td></tr></table>
+<p>Zit je keuze al in $y_h$, vermenigvuldig hem dan met $t$.</p>
+<h3>Lineariseren</h3>
+<p>Evenwichtspunt: zet alle afgeleiden op nul.</p>
+<p>$$f(x)\approx f(x_0)+f'(x_0)(x-x_0)$$</p>
+<p>Kleine hoek in radialen: $\sin\theta\approx\theta$ en $\cos\theta\approx1$.</p>
+<h3>Numeriek, met stapgrootte h</h3>
+<p>Euler: $y_{n+1}=y_n+h\,f(t_n,y_n)$</p>
+<p>Heun: $k_1=f(t_n,y_n)$ en $k_2=f(t_n+h,\,y_n+hk_1)$</p>
+<p>$$y_{n+1}=y_n+\frac{h}{2}(k_1+k_2)$$</p>
+<p>Halveer je $h$, dan wordt de fout bij Euler ongeveer 2 keer zo klein en bij Heun ongeveer 4 keer.</p>
+<p>Tweede orde als stelsel: $x_1=y$, $x_2=\dot{y}$, dus $\dot{x_1}=x_2$.</p>` });
+
   DS.registerUnit({
     id: 'u02', order: 2, title: 'Modelleren met differentiaalvergelijkingen', subtitle: 'Van echt systeem naar vergelijking',
     color: '#1CB0F6', icon: 'ẏ', track: 'exam', examWeight: 2,

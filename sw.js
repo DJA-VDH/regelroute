@@ -1,9 +1,9 @@
 /* Offline: eerst uit de cache, op de achtergrond bijwerken. Verhoog CACHE bij een grote update. */
 'use strict';
-var CACHE = 'regelroute-v11';
+var CACHE = 'regelroute-v12';
 var CONTENT = ['u01-intro', 'u02-modelleren', 'u03-eerste-orde', 'u04-tweede-orde', 'u05-laplace', 'u06-systeemrespons',
   'u07-fysische-systemen', 'u08-dc-motor', 'u09-blokschemas', 'u10-regelaars', 'u11-stabiliteit-fouten', 'u12-bode',
-  'u13-marges-tuning', 'u14-linearisatie', 'u15-simulatie', 'u16-python', 'u17-practica', 'u18-examen', 'les-u02', 'les-u07', 'les-u08', 'uitleg-1'];
+  'u13-marges-tuning', 'u14-linearisatie', 'u15-simulatie', 'u16-python', 'u17-practica', 'u18-examen', 'les-u02', 'les-u03', 'les-u04', 'les-u07', 'les-u08', 'les-u14', 'les-u15', 'uitleg-1'];
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/math.css', 'css/fx.css',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'js/lib/rng.js', 'js/lib/format.js', 'js/lib/math.js', 'js/lib/control.js', 'js/lib/plot.js', 'js/lib/qhelpers.js',

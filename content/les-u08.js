@@ -172,4 +172,30 @@
 <p>De traagheid $J$ haal je daarna uit de gemeten tijdconstante:</p>
 <p>$$J=\frac{\tau_m(RB+K_tK_e)}{R}$$</p>` }
   ];
+
+  T['u08.l5'] = [
+    { title: 'De opstelling', oefen: 'u08.l5.q2', ook: 'u08.l5.q1 u08.l5.q3', html: r`
+<p>In het practicum heb je een motortje met een <b>tachometer</b>: die geeft pulsjes terwijl hij draait.</p>
+<ul><li>motorspanning: hoogstens <b>9 V</b></li><li>pin 1 en 2: voeding van de motor</li><li>pin 3: massa van de tachometer</li><li>pin 4: +5 V voor de tachometer (die heeft eigen voeding nodig)</li><li>pin 5 en 6: de pulsen komen eruit</li></ul>` },
+    { title: 'Van pulsen naar toeren', oefen: 'u08.g.rpm', ook: 'u08.l5.q4 u08.l5.q6', html: r`
+<p>De tachometer geeft <b>180 pulsen per omwenteling</b>.</p>
+<p>$$\text{toeren per minuut}=\frac{60\cdot f}{180}=\frac f3$$</p>
+<p>$f$ is het aantal pulsen per seconde (Hz).</p>
+<p><b>Voorbeeld:</b> 600 Hz: $\frac{600}{3}=200$ toeren per minuut.</p>` },
+    { title: 'Andersom', oefen: 'u08.g.freq', html: r`
+<p>$$f=\frac{\text{toeren per minuut}}{60}\cdot180$$</p>
+<p><b>Voorbeeld:</b> 900 toeren: $15\cdot180=2700$ Hz.</p>` },
+    { title: 'Hoeksnelheid van de oscilloscoop', oefen: 'u08.g.omega', html: r`
+<p>Op de scoop meet je de tijd van één puls.</p>
+<ol><li>frequentie: $f=\frac{1}{T_p}$</li><li>hoeksnelheid: $\omega=\frac{2\pi f}{180}$</li></ol>
+<p><b>Voorbeeld:</b> $T_p=0{,}5$ ms: $f=2000$ Hz, $\omega=\frac{2\pi\cdot2000}{180}=69{,}8$ rad/s.</p>` },
+    { title: 'Pulsen tellen', oefen: 'u08.g.count', html: r`
+<p>$$\text{toeren per minuut}=\frac{\text{pulsen}}{180\cdot\text{tijd in s}}\cdot60$$</p>
+<p><b>Voorbeeld:</b> 90 pulsen in 50 ms: $\frac{90}{180\cdot0{,}05}\cdot60=600$.</p>` },
+    { title: 'Hoe precies is dat?', oefen: 'u08.g.resolution', ook: 'u08.l5.q5', html: r`
+<p>Eén puls meer of minder is de kleinste stap die je kunt zien:</p>
+<p>$$\frac{60}{180\cdot\text{tijd in s}}$$</p>
+<p><b>Voorbeeld:</b> 100 ms tellen: $\frac{60}{18}=3{,}33$ toeren.</p>
+<p>Langer tellen is preciezer, maar trager.</p>` }
+  ];
 })();

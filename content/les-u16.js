@@ -259,7 +259,7 @@ except ZeroDivisionError:
 <ul><li><code>controle(5, 0, 10)</code>: ok</li><li><code>controle(0, 0, 10)</code>: aantal fout</li><li><code>controle(5, 20, 10)</code>: grenzen fout</li></ul>` },
     { title: 'De volgorde van een programma', oefen: 'u16.l4.q8', html: r`
 <p>Een meetprogramma volgt het gezond verstand:</p>
-<ol><li>vragen wat de gebruiker wil</li><li>controleren of dat kan</li><li>metingen maken</li><li>opslaan</li><li>rekenen</li><li>laten zien</li></ol>
+<ol><li>de instellingen aan de gebruiker vragen</li><li>controleren of die invoer kan</li><li>de metingen maken</li><li>ze opslaan in een CSV-bestand</li><li>het bestand weer inlezen en de statistiek tonen</li></ol>
 <p>Elke stap is een eigen functie.</p>` }
   ];
 
@@ -321,7 +321,7 @@ np.arange(0, 4)      # [0 1 2 3]</pre>
     { title: 'Grafieken tekenen', oefen: 'u16.l5.q1', ook: 'u16.l5.q7', html: r`
 <pre>import matplotlib.pyplot as plt
 plt.plot(x, y)        # lijn
-plt.hist(y, bins=10)  # staven
+plt.hist(y, bins=10)  # verdeling
 plt.xlabel("Sample")
 plt.ylabel("lux")
 plt.title("Lichtsensor")
@@ -549,7 +549,7 @@ q.qsize()        # 1   nog eentje</pre>
   T['u16.l8'] = [
     { title: 'Wat de chip stuurt', oefen: 'u16.g.splitpacket', html: r`
 <p>De microcontroller stuurt steeds een regel tekst:</p>
-<pre>$PEND,63518,2048,1*5C</pre>
+<pre>$PEND,63518,2048,1*35</pre>
 <p>Dat is: begin (<code>$</code>), naam, tijd, meetgetal, status, dan <code>*</code> en een controlegetal.</p>
 <p>Uit elkaar halen:</p>
 <pre>regel = regel.strip()
@@ -582,7 +582,7 @@ f"{9:02X}"       # "09"</pre>
 <ul><li><b>Gelijk</b> aan wat er achter de <code>*</code> staat: het pakket is goed</li><li><b>Ongelijk</b>: onderweg iets misgegaan, weggooien</li></ul>
 <p>Het vangt de meeste foutjes, maar niet alle.</p>` },
     { title: 'De volgorde van controleren', oefen: 'u16.l8.q2', html: r`
-<ol><li>tekst maken en spaties weghalen</li><li>begint hij goed?</li><li>splitsen bij <code>*</code></li><li>controlegetal nakijken</li><li>splitsen bij de komma's</li><li>omzetten naar getallen</li></ol>
+<ol><li>er tekst van maken en spaties weghalen</li><li>begint hij met het goede teken?</li><li>splitsen bij <code>*</code></li><li>het controlegetal nakijken</li><li>splitsen bij de komma's en omzetten naar getallen</li><li>het meetgetal omrekenen naar een hoek</li></ol>
 <p>Eerst controleren, dan pas gebruiken.</p>` },
     { title: 'Van meetgetal naar hoek', oefen: 'u16.g.angle', html: r`
 <p>Het getal loopt van 0 tot 4095. Dat hoort bij −90° tot +90°, dus 180 graden in totaal.</p>

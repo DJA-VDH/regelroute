@@ -7,6 +7,7 @@
   var USER_KEY = 'regelroute.lastuser.v1'; /* van welk account de lokale voortgang is */
   var NAME_RE = /^[a-z0-9._-]{3,24}$/;
   var MIN_PW = 8;
+  var MAX_LESSON = 200000; /* tekens; de hele rij in de database moet onder de 400000 bytes blijven */
 
   var session = null;      /* { access, refresh, expires, id, name } */
   var refreshing = null;
@@ -170,6 +171,25 @@
     return out;
   }
 
+  /* ---------- privéles ---------- */
+  /* De les uit 'Eigen les' reist mee in dezelfde rij als de voortgang, als data.les = { text, at }.
+     De nieuwste wint; text '' betekent bewust verwijderd. Ontbreekt data.les (bijvoorbeeld gewist door
+     een oudere versie van de app), dan zet een apparaat dat de les heeft hem terug. */
+  function lessonBox(v) {
+    return v && typeof v.text === 'string' && typeof v.at === 'number' && v.at > 0 ? { text: v.text, at: v.at } : null;
+  }
+  function syncLesson(theirs) {
+    if (!DS.personal) return { send: theirs, reload: false };
+    var mine = DS.personal.box(), reload = false;
+    if (mine && mine.text.length > MAX_LESSON) return { send: theirs, reload: false };
+    if (!theirs || (mine && mine.at > theirs.at)) return { send: mine, reload: false };
+    if (!mine || mine.at !== theirs.at || mine.text !== theirs.text) {
+      var other = (mine ? mine.text : '') !== theirs.text;
+      reload = DS.personal.apply(theirs) && other;
+    }
+    return { send: theirs, reload: reload };
+  }
+
   /* ---------- synchroniseren ---------- */
   function inLesson() { return document.body && document.body.classList.contains('playing'); }
   function progressUrl(extra) { return '/rest/v1/progress?user_id=eq.' + encodeURIComponent(session.id) + (extra || ''); }
@@ -181,23 +201,29 @@
       if (r.status === 401 || r.status === 403) { var e = new Error('Je bent uitgelogd. Log opnieuw in.'); e.auth = true; session = null; storeSession(); throw e; }
       if (!r.ok || !Array.isArray(r.json)) throw new Error('Synchroniseren mislukte (' + r.status + ').');
       if (inLesson()) { schedule(20000); return { deferred: true }; }
-      var row = r.json[0], remote = row && row.data && row.data.v === 1 ? row.data : null;
+      var row = r.json[0], remote = row && row.data && row.data.v === 1 ? clone(row.data) : null;
+      var theirs = lessonBox(remote && remote.les);
+      if (remote) delete remote.les;
       var local = DS.store.get();
       var merged = remote ? mergeStates(local, remote) : clone(local);
+      delete merged.les;
       var localChanged = canon(merged) !== canon(local);
       if (localChanged) DS.store.applyRemote(merged);
-      var push = !remote || canon(merged) !== canon(remote);
-      if (!push) return { changed: localChanged };
+      var lesson = syncLesson(theirs);
+      var payload = clone(merged);
+      if (lesson.send) payload.les = lesson.send;
+      var push = !remote || canon(merged) !== canon(remote) || canon(lesson.send) !== canon(theirs);
+      if (!push) return { changed: localChanged, reload: lesson.reload };
       var req;
       if (row) {
-        req = api('PATCH', progressUrl('&updated_at=eq.' + encodeURIComponent(row.updated_at)), { data: merged }, { prefer: 'return=representation' })
+        req = api('PATCH', progressUrl('&updated_at=eq.' + encodeURIComponent(row.updated_at)), { data: payload }, { prefer: 'return=representation' })
           .then(function (w) {
             if (w.ok && Array.isArray(w.json) && !w.json.length) return 'conflict';
             if (!w.ok) throw new Error('Opslaan mislukte (' + w.status + ').');
             return 'ok';
           });
       } else {
-        req = api('POST', '/rest/v1/progress', { user_id: session.id, data: merged }, { prefer: 'return=minimal' })
+        req = api('POST', '/rest/v1/progress', { user_id: session.id, data: payload }, { prefer: 'return=minimal' })
           .then(function (w) {
             if (w.status === 409) return 'conflict';
             if (!w.ok) throw new Error('Opslaan mislukte (' + w.status + ').');
@@ -207,9 +233,13 @@
       return req.then(function (res) {
         if (res === 'conflict') {
           if (n >= 3) throw new Error('Synchroniseren botste met een ander apparaat. Probeer het zo nog eens.');
-          return cycle(n + 1);
+          return cycle(n + 1).then(function (next) {
+            next.changed = next.changed || localChanged;
+            next.reload = next.reload || lesson.reload;
+            return next;
+          });
         }
-        return { changed: localChanged };
+        return { changed: localChanged, reload: lesson.reload };
       });
     });
   }
@@ -220,6 +250,8 @@
     setInfo('busy');
     running = cycle(0).then(function (res) {
       if (res && res.deferred) setInfo('idle'); else setInfo('ok');
+      /* Een andere privéles wordt pas bij het opstarten ingeladen. */
+      if (res && res.reload && !inLesson()) { window.location.reload(); return; }
       if (res && res.changed && DS.app && DS.app.render) DS.app.render(true);
     }, function (err) {
       if (err && err.auth) { setInfo('out', err.message); emitAuth(); }
@@ -251,11 +283,17 @@
 
   function afterLogin() {
     /* Lokale voortgang van een ander account? Dan eerst leegmaken; die staat al in zijn eigen cloud-account. */
-    var prev = lastUser();
-    if (prev && prev !== session.id) DS.store.clearLocal();
+    var prev = lastUser(), dropped = false;
+    if (prev && prev !== session.id) {
+      DS.store.clearLocal();
+      if (DS.personal) { dropped = !!DS.personal.current(); DS.personal.forget(); }
+    }
     setLastUser(session.id);
     emitAuth();
-    return run().then(function () { return session && session.name; });
+    return run().then(function () {
+      if (dropped && !inLesson()) window.location.reload(); /* de les van de ander staat nog in het geheugen */
+      return session && session.name;
+    });
   }
 
   function enter(path, name, pw, signup) {
@@ -285,12 +323,20 @@
     signUp: function (name, pw) { return enter('/auth/v1/signup', name, pw, true); },
     signIn: function (name, pw) { return enter('/auth/v1/token?grant_type=password', name, pw, false); },
     now: run,
+    lessonFits: function (text) { return text.length <= MAX_LESSON; },
     signOut: function () {
       return run().catch(function () { }).then(function () {
+        var saved = info.state === 'ok';
         if (session && configured()) { api('POST', '/auth/v1/logout', {}, {}).catch(function () { }); }
         session = null; storeSession(); window.clearTimeout(timer);
         setInfo('idle');
         emitAuth();
+        /* Staat de privéles veilig in het account, dan blijft hij niet op dit apparaat achter. */
+        var box = DS.personal && DS.personal.box();
+        if (saved && box && box.text && box.text.length <= MAX_LESSON) {
+          DS.personal.forget();
+          window.location.reload();
+        }
       });
     },
     deleteAccount: function () {

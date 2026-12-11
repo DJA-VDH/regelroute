@@ -117,8 +117,14 @@
     pref.appendChild(toggle('Geluid', s.sound, function (v) { s.sound = v; DS.store.save(); }));
     root.appendChild(pref);
 
-    var own = DS.personal.current();
-    var mine = card('Eigen les', '<p class="sub">Een privéles uit een bestand. Hij blijft alleen op dit apparaat en staat niet online.</p>' +
+    var own = DS.personal.current(), box = DS.personal.box();
+    var account = DS.sync && DS.sync.enabled();
+    var where = !account || !DS.sync.user()
+      ? 'Hij staat alleen op dit apparaat.' + (account ? ' Log in om hem op al je apparaten te hebben.' : '')
+      : own && !DS.sync.lessonFits(box.text)
+        ? 'Dit bestand is te groot voor je account, dus het blijft op dit apparaat.'
+        : 'Hij hoort bij je account: je ziet hem op elk apparaat waar je inlogt, en anderen zien hem niet.';
+    var mine = card('Eigen les', '<p class="sub">Een privéles uit een bestand. ' + where + '</p>' +
       (own ? '<p>Geladen: <b>' + UI.esc(own.title) + '</b></p>' : ''));
     var file = UI.el('input');
     file.type = 'file';

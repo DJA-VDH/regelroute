@@ -1,8 +1,9 @@
-/* Privéles uit een eigen bestand: staat alleen in localStorage van dit apparaat. */
+/* Privéles uit een eigen bestand: staat in localStorage en, als je bent ingelogd, in je eigen account (sync.js). */
 (function () {
   'use strict';
   var DS = window.DS = window.DS || {};
   var KEY = 'regelroute.eigenles.v1';
+  var AT_KEY = 'regelroute.eigenles.at.v1'; /* wanneer de les voor het laatst is geladen of verwijderd */
   var TAGS = /^(P|BR|B|I|EM|STRONG|CODE|PRE|UL|OL|LI|H4|TABLE|THEAD|TBODY|TR|TH|TD|SPAN|DIV)$/;
 
   /* Alleen eenvoudige opmaak overhouden; scripts en attributen vallen weg. */
@@ -72,20 +73,59 @@
   function read() {
     try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
   }
+  function readAt() {
+    try { return Number(window.localStorage.getItem(AT_KEY)) || 0; } catch (e) { return 0; }
+  }
+  /* text '' = les weggehaald; at = wanneer dat gebeurde */
+  function write(text, at) {
+    try {
+      if (text) window.localStorage.setItem(KEY, text);
+      else window.localStorage.removeItem(KEY);
+      window.localStorage.setItem(AT_KEY, String(at));
+    } catch (e) { return false; }
+    return true;
+  }
 
   DS.personal = {
     current: function () { var t = read(); return t ? parse(t) : null; },
-    save: function (text) {
-      if (!parse(text)) return false;
-      try { window.localStorage.setItem(KEY, text); } catch (e) { return false; }
-      return true;
+    save: function (text) { return !!parse(text) && write(text, Date.now()); },
+    remove: function () { write('', Date.now()); },
+    /* Voor het account: { text, at }, of null als hier nooit een les was. Een les van vóór deze versie krijgt at 1. */
+    box: function () {
+      var t = read(), at = readAt();
+      if (t) return { text: t, at: at || 1 };
+      return at ? { text: '', at: at } : null;
     },
-    remove: function () { try { window.localStorage.removeItem(KEY); } catch (e) { /* niets te doen */ } }
+    /* Neemt de les uit het account over. Onbruikbare tekst wordt geweigerd. */
+    apply: function (box) { return (!box.text || !!parse(box.text)) && write(box.text, box.at); },
+    /* Spoorloos wissen, voor als iemand anders op dit apparaat inlogt. */
+    forget: function () {
+      try { window.localStorage.removeItem(KEY); window.localStorage.removeItem(AT_KEY); } catch (e) { /* niets te doen */ }
+    }
   };
+
+  /* Uitlegbladzijden uit het lesbestand; alleen wat de vorm van een bladzijde heeft. */
+  function teachPages(lesson) {
+    var own = lesson.questions.map(function (q) { return q && q.id; });
+    return (Array.isArray(lesson.teach) ? lesson.teach : []).filter(function (p) {
+      return p && typeof p.title === 'string' && typeof p.html === 'string';
+    }).map(function (p) {
+      var out = { title: p.title, html: p.html };
+      if (own.indexOf(p.oefen) >= 0) out.oefen = p.oefen;
+      if (typeof p.ook === 'string') out.ook = p.ook;
+      return out;
+    });
+  }
 
   var unit = DS.personal.current();
   if (unit) {
     DS.registerUnit(unit);
     DS.deadlines = (DS.deadlines || []).concat(unit.appointments);
+    unit.lessons.forEach(function (l) {
+      var pages = teachPages(l);
+      if (!pages.length) return;
+      DS.teach = DS.teach || {};
+      DS.teach[l.id] = pages;
+    });
   }
 })();

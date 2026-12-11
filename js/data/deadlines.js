@@ -24,7 +24,17 @@
        u07.l1 en u07.l2 zijn massa-veer-demper en elektrische systemen */
     { id: 'modelexam', start: '2026-12-15', title: 'Tentamen modelleren', kind: 'exam',
       prep: ['u02', 'u03', 'u04', 'u07.l1', 'u07.l2', 'u08', 'u14', 'u15'], label: 'het tentamen modelleren (15 dec)',
-      note: 'Tijd en lokaal: zie je digirooster.' },
+      note: 'Tijd en lokaal: zie je digirooster.',
+      /* het tentamenpad op het tabblad Leerpad, in de volgorde van de leeruitkomsten */
+      path: [
+        { title: 'Wat is een differentiaalvergelijking?', goals: 'leerdoel 1 en 8', color: '#1CB0F6', lessons: ['u02.l1', 'u02.l2', 'u02.l5', 'u02.l6'] },
+        { title: 'Zelf een model opstellen', goals: 'leerdoel 2', color: '#00A98F', lessons: ['u02.l3', 'u02.l4', 'u07.l1', 'u07.l2', 'u08.l1', 'u08.l2', 'u08.l3'] },
+        { title: 'Eerste orde oplossen', goals: 'leerdoel 3', color: '#A560E8', lessons: ['u03.l1', 'u03.l2', 'u03.l3', 'u03.l4', 'u03.l5'] },
+        { title: 'Tweede orde oplossen', goals: 'leerdoel 4 en 5', color: '#E58600', lessons: ['u04.l1', 'u04.l2', 'u04.l3', 'u04.l4'] },
+        { title: 'Lineariseren', goals: 'leerdoel 6', color: '#6A7BD1', lessons: ['u14.l1', 'u14.l2', 'u14.l3', 'u14.l4', 'u14.l5'] },
+        { title: 'Numerieke methoden', goals: 'leerdoel 7', color: '#E04848', lessons: ['u15.l1', 'u15.l2', 'u15.l3', 'u15.l4'] },
+        { title: 'Als je tijd over hebt', extra: true, color: '#5B7280', lessons: ['u04.l5', 'u08.l4', 'u15.l5', 'u15.l6'] }
+      ] },
 
     { id: 'lec4', start: '2026-12-17', title: 'College: systeemkarakteristieken', kind: 'lecture' },
     { id: 'lec5', start: '2027-01-05', title: 'College: frequentie-analyse', kind: 'lecture' },

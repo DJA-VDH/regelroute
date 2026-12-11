@@ -118,15 +118,124 @@
     Array.prototype.forEach.call(root.querySelectorAll('.buddy'), function (b) { watcher.observe(b); });
   }
 
+  /* De rondjes van een hoofdstuk of onderdeel. cur.found houdt bij of de huidige les al getoond is. */
+  function drawNodes(trail, group, dir, cur) {
+    var s = DS.store.get();
+    group.lessons.forEach(function (l, i) {
+      var state = DS.engine.lessonState(l.id);
+      var p = s.lessons[l.id];
+      var current = !cur.found && state === 'open';
+      if (current) cur.found = true;
+      var row = UI.el('div', 'node-row');
+      var x = Math.round(Math.sin(i * Math.PI / 3.2) * 76 * dir);
+      row.style.setProperty('--x', x + 'px');
+      var inner = UI.icon(state === 'done' ? 'check' : l.mode === 'exam' ? 'zap' : 'star', 34);
+      var node = UI.el('button', 'node ' + state + (current ? ' current' : ''), inner);
+      node.type = 'button';
+      node.setAttribute('aria-label', l.title);
+      node.addEventListener('click', function () { openLesson(DS.engine.index().lessons[l.id]); });
+      var wrap = UI.el('div', 'node-wrap' + (current ? ' is-current' : ''));
+      if (current) wrap.insertAdjacentHTML('beforeend', HALO);
+      wrap.appendChild(node);
+      if (current) wrap.insertAdjacentHTML('beforeend', TWINKLES);
+      if (p && p.done) wrap.insertAdjacentHTML('beforeend', stars(p.stars));
+      if (!current) wrap.appendChild(UI.el('span', 'node-label', UI.t(l.title)));
+      row.appendChild(wrap);
+      if (i === 1) row.appendChild(UI.el('div', 'buddy ' + (dir > 0 ? 'left' : 'right'), UI.mascot(DS.engine.unitDone(group) ? 'juicht' : 'blij', 88)));
+      trail.appendChild(row);
+      if (current) trail.appendChild(popCard(group, l, i, x));
+    });
+  }
+
+  /* gekleurde balk boven een hoofdstuk of onderdeel, met knop voor alle uitleg */
+  function banner(section, small, title, lessons) {
+    section.appendChild(UI.el('header', 'unit-banner',
+      '<div><small>' + small + '</small><h2>' + UI.t(title) + '</h2></div>' +
+      '<button type="button" class="banner-btn" data-guide aria-label="Uitleg">' + UI.icon('book', 22) + '</button>'));
+    section.querySelector('[data-guide]').addEventListener('click', function () {
+      var cards = [];
+      lessons.forEach(function (l) { cards = cards.concat(l.theory || []); });
+      UI.sheet('<h2>' + UI.t(title) + '</h2>' + UI.theoryHtml(cards) + '<button type="button" class="btn blue" data-close>Sluiten</button>', { cls: 'tall' });
+    });
+  }
+
+  function doneIn(lessons) {
+    var s = DS.store.get();
+    return lessons.filter(function (l) { return s.lessons[l.id] && s.lessons[l.id].done; }).length;
+  }
+
+  /* eerstvolgende toets met een eigen pad; na de toetsdag verdwijnt het vanzelf */
+  function upcomingExam() {
+    var today = DS.date.today();
+    return (DS.deadlines || []).filter(function (d) { return d.path && d.start.slice(0, 10) >= today; })[0] || null;
+  }
+
+  var showAll = false; /* keuze tussen tentamenpad en alle lessen, zolang de app open is */
+
+  function pathSwitch(exam) {
+    var box = UI.el('div', 'chips path-switch');
+    [[false, exam.title], [true, 'Alle lessen']].forEach(function (o) {
+      var b = UI.el('button', 'chip' + (showAll === o[0] ? ' on' : ''), UI.esc(o[1]));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(showAll === o[0]));
+      b.addEventListener('click', function () { showAll = o[0]; DS.app.render(); window.scrollTo(0, 0); });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  function renderExamPath(root, exam) {
+    var ix = DS.engine.index().lessons;
+    var parts = exam.path.map(function (p) {
+      return { title: p.title, goals: p.goals, color: p.color, extra: p.extra,
+        lessons: p.lessons.map(function (id) { return ix[id] && ix[id].lesson; }).filter(Boolean) };
+    }).filter(function (p) { return p.lessons.length; });
+    var core = [];
+    parts.forEach(function (p) { if (!p.extra) core = core.concat(p.lessons); });
+    var todo = core.filter(function (l) { return !doneIn([l]); });
+    var done = core.length - todo.length;
+    var minutes = todo.reduce(function (sum, l) { return sum + (l.minutes || 12); }, 0);
+    var time = minutes >= 60 ? String(Math.round(minutes / 30) / 2).replace('.', ',') + ' uur' : minutes + ' min';
+    var days = DS.date.diff(DS.date.today(), exam.start.slice(0, 10));
+    var when = days === 0 ? 'vandaag is het tentamen' : days === 1 ? 'morgen is het tentamen' : 'nog ' + days + ' dagen';
+
+    var card = UI.el('section', 'card today',
+      '<div class="ring" style="--p:' + Math.round(100 * done / Math.max(1, core.length)) + '"><span>' + done + '/' + core.length + '</span></div>' +
+      '<div class="today-text"><b>' + (todo.length ? 'Nog ongeveer ' + time : 'Alle leerstof gehad!') + '</b>' +
+      '<span>' + UI.esc(when.charAt(0).toUpperCase() + when.slice(1)) + '</span>' +
+      (todo.length ? '<span>Volgende: ' + UI.t(todo[0].title) + '</span>' : '') + '</div>' +
+      (todo.length ? '<button type="button" class="btn green small" data-go>Start</button>' : ''));
+    var go = card.querySelector('[data-go]');
+    if (go) go.addEventListener('click', function () { UI.play(DS.engine.buildSession(todo[0].id)); });
+    root.appendChild(card);
+
+    var cur = { found: false };
+    parts.forEach(function (p, n) {
+      var section = UI.el('section', 'unit');
+      section.style.setProperty('--unit', p.color || '#1cb0f6');
+      banner(section, (p.extra ? 'Extra' : 'Deel ' + (n + 1) + ' · ' + UI.esc(p.goals)) + ' · ' + doneIn(p.lessons) + '/' + p.lessons.length, p.title, p.lessons);
+      var trail = UI.el('div', 'trail');
+      drawNodes(trail, p, n % 2 ? -1 : 1, p.extra && todo.length ? { found: true } : cur);
+      section.appendChild(trail);
+      root.appendChild(section);
+    });
+    watchBuddies(root);
+  }
+
   UI.renderPath = function (root) {
     var units = DS.engine.units(), s = DS.store.get(), plan = DS.app.plan;
     if (!units.length) {
       root.innerHTML = '<div class="empty">' + UI.mascot('denkt', 130) + '<h2>Nog geen lesstof gevonden</h2><p>Controleer of de map <code>content</code> er is en herlaad de pagina.</p></div>';
       return;
     }
+    var exam = upcomingExam();
+    if (exam) {
+      root.appendChild(pathSwitch(exam));
+      if (!showAll) { renderExamPath(root, exam); return; }
+    }
     var card = todayCard(plan);
     if (card) root.appendChild(card);
-    var currentFound = false;
+    var cur = { found: false };
     var pick = UI.el('button', 'topics-fab', UI.icon('book', 20) + '<span>Onderwerpen</span>');
     pick.type = 'button';
     pick.addEventListener('click', function () { topicPicker(units); });
@@ -136,42 +245,10 @@
       var section = UI.el('section', 'unit');
       section.id = 'unit-' + u.id;
       section.style.setProperty('--unit', u.color || '#1cb0f6');
-      var doneCount = u.lessons.filter(function (l) { return s.lessons[l.id] && s.lessons[l.id].done; }).length;
-      section.appendChild(UI.el('header', 'unit-banner',
-        '<div><small>' + unitLabel(u, units) + ' · ' + doneCount + '/' + u.lessons.length + '</small><h2>' + UI.t(u.title) + '</h2></div>' +
-        '<button type="button" class="banner-btn" data-guide aria-label="Uitleg">' + UI.icon('book', 22) + '</button>'));
-      section.querySelector('[data-guide]').addEventListener('click', function () {
-        var cards = [];
-        u.lessons.forEach(function (l) { cards = cards.concat(l.theory || []); });
-        UI.sheet('<h2>' + UI.t(u.title) + '</h2>' + UI.theoryHtml(cards) + '<button type="button" class="btn blue" data-close>Sluiten</button>', { cls: 'tall' });
-      });
+      banner(section, unitLabel(u, units) + ' · ' + doneIn(u.lessons) + '/' + u.lessons.length, u.title, u.lessons);
 
       var trail = UI.el('div', 'trail');
-      var dir = ui % 2 ? -1 : 1;
-      u.lessons.forEach(function (l, i) {
-        var state = DS.engine.lessonState(l.id);
-        var p = s.lessons[l.id];
-        var current = !currentFound && state === 'open';
-        if (current) currentFound = true;
-        var row = UI.el('div', 'node-row');
-        var x = Math.round(Math.sin(i * Math.PI / 3.2) * 76 * dir);
-        row.style.setProperty('--x', x + 'px');
-        var inner = UI.icon(state === 'done' ? 'check' : l.mode === 'exam' ? 'zap' : 'star', 34);
-        var node = UI.el('button', 'node ' + state + (current ? ' current' : ''), inner);
-        node.type = 'button';
-        node.setAttribute('aria-label', l.title);
-        node.addEventListener('click', function () { openLesson(DS.engine.index().lessons[l.id]); });
-        var wrap = UI.el('div', 'node-wrap' + (current ? ' is-current' : ''));
-        if (current) wrap.insertAdjacentHTML('beforeend', HALO);
-        wrap.appendChild(node);
-        if (current) wrap.insertAdjacentHTML('beforeend', TWINKLES);
-        if (p && p.done) wrap.insertAdjacentHTML('beforeend', stars(p.stars));
-        if (!current) wrap.appendChild(UI.el('span', 'node-label', UI.t(l.title)));
-        row.appendChild(wrap);
-        if (i === 1) row.appendChild(UI.el('div', 'buddy ' + (dir > 0 ? 'left' : 'right'), UI.mascot(DS.engine.unitDone(u) ? 'juicht' : 'blij', 88)));
-        trail.appendChild(row);
-        if (current) trail.appendChild(popCard(u, l, i, x));
-      });
+      drawNodes(trail, u, ui % 2 ? -1 : 1, cur);
 
       var ready = DS.engine.unitDone(u), opened = !!s.chests[u.id];
       var chest = UI.el('button', 'chest ' + (opened ? 'opened' : ready ? 'ready' : 'locked'), UI.icon('chest', 62));

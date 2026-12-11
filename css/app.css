@@ -132,6 +132,8 @@ p { margin: 0 0 10px; }
 }
 .ring span { width: 40px; height: 40px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
 .unit { margin-bottom: 10px; }
+.path-switch { display: flex; flex-wrap: nowrap; gap: 8px; margin-bottom: 12px; }
+.path-switch .chip { flex: 1; }
 .topics-fab {
   position: fixed; z-index: 19; right: max(14px, calc(50% - 226px)); bottom: calc(78px + env(safe-area-inset-bottom));
   display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px;

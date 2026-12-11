@@ -72,7 +72,7 @@
       });
       root.querySelector('.player-foot').insertBefore(has, root.querySelector('.player-foot button'));
     }
-    root.querySelector('.player-foot button').addEventListener('click', function () {
+    root.querySelector('.player-foot .btn.green').addEventListener('click', function () {
       DS.store.get().settings.onboarded = true;
       DS.store.get().planSnapshot = null;
       DS.store.save();

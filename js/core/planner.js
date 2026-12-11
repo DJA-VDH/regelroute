@@ -74,7 +74,8 @@
     };
   }
 
-  /* Hoofdstukken die vóór een eigen toets af moeten (deadline met 'prep'). Na die dag geldt weer de gewone planning. */
+  /* Hoofdstukken ('u02') of losse lessen ('u07.l1') die vóór een eigen toets af moeten (deadline met 'prep').
+     Na die dag geldt weer de gewone planning. */
   function prepMap(deadlines, today) {
     var map = {};
     (deadlines || []).forEach(function (d) {
@@ -107,7 +108,7 @@
         }
         if (!item.due && due < today) item.sort = '2027-03-01';
         /* geldt ook met 'minder belangrijke lessen later': dat gewicht gaat over het tentamen in januari */
-        var first = prep[u.id];
+        var first = prep[l.id] || prep[u.id];
         if (first) {
           item.track = first.track;
           item.label = first.label;

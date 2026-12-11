@@ -8,7 +8,8 @@
     { title: 'Polen bepalen alles', oefen: 'u11.g.poles', ook: 'u11.l1.q6', html: r`
 <ul><li><b>pool</b>: de $s$ waarvoor de onderkant van de breuk nul is</li><li><b>nulpunt</b>: de $s$ waarvoor de bovenkant nul is</li></ul>
 <p><b>Voorbeeld:</b> $\frac{s+6}{s^2+7s+12}$</p>
-<ol><li>onder ontbinden: $(s+3)(s+4)$</li><li>polen: −3 en −4. Nulpunt: −6</li><li>de pool die het verst van de verticale as ligt: <b>−4</b></li></ol>` },
+<ol><li>onder ontbinden: $(s+3)(s+4)$</li><li>polen: −3 en −4. Nulpunt: −6</li><li>de pool die het verst van de verticale as ligt: <b>−4</b></li></ol>
+<p>Lees goed wat ze vragen: het <b>verst</b> van de as is −4, het <b>dichtst</b> bij de as is −3.</p>` },
     { title: 'Complexe polen', oefen: 'u11.g.whichpoles', ook: 'u11.l1.q5', html: r`
 <p>Staat er $(s+3)^2+4$ onder, stel dat op nul:</p>
 <p>$(s+3)^2=-4$, dus $s=-3\pm2j$</p>
@@ -57,14 +58,17 @@
   T['u11.l3'] = [
     { title: 'Systeemtype: tel de losse s-en', oefen: 'u11.g.typecancel', ook: 'u11.l3.q1 u11.l3.q5 u11.l3.q6', html: r`
 <p>Het <b>type</b> is hoeveel keer er een losse $s$ onder de breuk staat. Elke losse $s$ is een integrator.</p>
-<table><tr><th>breuk</th><th>type</th></tr><tr><td>$\frac{1}{s+4}$</td><td>0 (die $s$ zit vast aan +4)</td></tr><tr><td>$\frac{5}{s(s+3)}$</td><td>1</td></tr><tr><td>$\frac{s+1}{s^2(s+4)}$</td><td>2</td></tr></table>` },
+<table><tr><th>breuk</th><th>type</th></tr><tr><td>$\frac{1}{s+4}$</td><td>0 (die $s$ zit vast aan +4)</td></tr><tr><td>$\frac{5}{s(s+3)}$</td><td>1</td></tr><tr><td>$\frac{s+1}{s^2(s+4)}$</td><td>2</td></tr></table>
+<p>Let op: een <b>losse</b> $s$ <b>boven</b> streept er onder eentje weg.</p>
+<p><b>Voorbeeld:</b> $\frac{5s}{s^2(s+4)}$: onder 2, boven 1, dus type 1.</p>
+<p>Iets als $(s+9)$ boven streept niets weg.</p>` },
     { title: 'Eerst buiten haakjes halen', oefen: 'u11.g.typepoly', html: r`
 <p><b>Voorbeeld:</b> $\frac{11}{s^5+7s^4+3s^3}$</p>
 <ol><li>haal $s^3$ buiten haakjes: $s^3(s^2+7s+3)$</li><li>type 3</li></ol>
 <p>Kortweg: de <b>laagste macht</b> onder.</p>` },
     { title: 'Regelaar plus proces', oefen: 'u11.g.type', ook: 'u11.l3.q2 u11.l3.q3 u11.l3.q4', html: r`
 <p>Tel die van allebei op.</p>
-<ul><li>P-regelaar: voegt <b>niets</b> toe</li><li>PI of PID: voegt <b>1</b> toe</li></ul>
+<table><tr><th>regelaar</th><th>ziet eruit als</th><th>voegt toe</th></tr><tr><td>P</td><td>$K_p$</td><td>0</td></tr><tr><td>PD</td><td>$K(1+T_d s)$</td><td>0</td></tr><tr><td>I</td><td>$\frac{K_i}{s}$</td><td>1</td></tr><tr><td>PI</td><td>$K_p+\frac{K_i}{s}$</td><td>1</td></tr><tr><td>PID</td><td>alle drie</td><td>1</td></tr></table>
 <p>Een motor met de <b>hoek</b> als uitgang heeft van zichzelf al 1.</p>` },
     { title: 'Welke regelaar heb je nodig?', oefen: 'u11.g.whichctrl', html: r`
 <p>Om de fout helemaal weg te krijgen:</p>

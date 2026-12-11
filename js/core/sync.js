@@ -7,7 +7,7 @@
   var USER_KEY = 'regelroute.lastuser.v1'; /* van welk account de lokale voortgang is */
   var NAME_RE = /^[a-z0-9._-]{3,24}$/;
   var MIN_PW = 8;
-  var MAX_LESSON = 200000; /* tekens; de hele rij in de database moet onder de 400000 bytes blijven */
+  var MAX_LESSON = 150000; /* bytes zoals verstuurd; de hele rij in de database moet onder de 400000 blijven */
 
   var session = null;      /* { access, refresh, expires, id, name } */
   var refreshing = null;
@@ -172,6 +172,8 @@
   }
 
   /* ---------- privéles ---------- */
+  /* Te groot zou niet alleen de les maar ook het opslaan van de voortgang laten mislukken. */
+  function lessonFits(text) { return new TextEncoder().encode(JSON.stringify(text)).length <= MAX_LESSON; }
   /* De les uit 'Eigen les' reist mee in dezelfde rij als de voortgang, als data.les = { text, at }.
      De nieuwste wint; text '' betekent bewust verwijderd. Ontbreekt data.les (bijvoorbeeld gewist door
      een oudere versie van de app), dan zet een apparaat dat de les heeft hem terug. */
@@ -181,7 +183,7 @@
   function syncLesson(theirs) {
     if (!DS.personal) return { send: theirs, reload: false };
     var mine = DS.personal.box(), reload = false;
-    if (mine && mine.text.length > MAX_LESSON) return { send: theirs, reload: false };
+    if (mine && !lessonFits(mine.text)) return { send: theirs, reload: false };
     if (!theirs || (mine && mine.at > theirs.at)) return { send: mine, reload: false };
     if (!mine || mine.at !== theirs.at || mine.text !== theirs.text) {
       var other = (mine ? mine.text : '') !== theirs.text;
@@ -323,7 +325,7 @@
     signUp: function (name, pw) { return enter('/auth/v1/signup', name, pw, true); },
     signIn: function (name, pw) { return enter('/auth/v1/token?grant_type=password', name, pw, false); },
     now: run,
-    lessonFits: function (text) { return text.length <= MAX_LESSON; },
+    lessonFits: lessonFits,
     signOut: function () {
       return run().catch(function () { }).then(function () {
         var saved = info.state === 'ok';
@@ -333,7 +335,7 @@
         emitAuth();
         /* Staat de privéles veilig in het account, dan blijft hij niet op dit apparaat achter. */
         var box = DS.personal && DS.personal.box();
-        if (saved && box && box.text && box.text.length <= MAX_LESSON) {
+        if (saved && box && box.text && lessonFits(box.text)) {
           DS.personal.forget();
           window.location.reload();
         }
